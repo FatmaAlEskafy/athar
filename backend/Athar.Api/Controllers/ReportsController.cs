@@ -58,6 +58,7 @@ public class ReportsController : ControllerBase
     /// <summary>Anyone can submit a report. It stays pending until the competent authority reviews it.</summary>
     [HttpPost]
     [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.ReportSubmit)]
     [RequestSizeLimit(20 * 1024 * 1024)]
     public async Task<ActionResult<ReportDto>> Create([FromForm] CreateReportRequest request, CancellationToken ct)
     {
