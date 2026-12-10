@@ -1,0 +1,119 @@
+<section class="at-hero">
+  <div class="at-container at-hero__in">
+    <nav class="at-crumb" aria-label="مسار التنقل">
+      <a routerLink="/">الرئيسية</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">بلاغات الجهة المختصة</span>
+    </nav>
+    <h1>بلاغات الجهة المختصة</h1>
+    <p>مراجعة البلاغات واعتمادها أو رفضها، ومتابعة الحالات المحتملة.</p>
+    <span class="at-hero__mark" aria-hidden="true">أ</span>
+  </div>
+</section>
+
+<section class="at-section">
+  <div class="at-container">
+    @if (stats(); as s) {
+      <div class="at-grid at-grid--4" style="margin-bottom: var(--space-8)">
+        <div class="at-card">
+          <p class="at-small">قيد المراجعة</p>
+          <p class="at-score">{{ s.pending }}</p>
+        </div>
+        <div class="at-card">
+          <p class="at-small">معتمد</p>
+          <p class="at-score">{{ s.approved }}</p>
+        </div>
+        <div class="at-card">
+          <p class="at-small">بلاغات معثور عليهم</p>
+          <p class="at-score">{{ s.foundReports }}</p>
+        </div>
+        <div class="at-card">
+          <p class="at-small">تم العثور</p>
+          <p class="at-score">{{ s.resolved }}</p>
+        </div>
+      </div>
+    }
+
+    <form class="at-toolbar" (ngSubmit)="apply()" novalidate>
+      <label class="at-field" style="margin-bottom: 0">
+        <span class="at-label">بحث</span>
+        <input class="at-input" type="search" [value]="search()" (input)="onSearch($event)" placeholder="اسم الطفل أو رقم البلاغ" />
+      </label>
+
+      <label class="at-field" style="margin-bottom: 0">
+        <span class="at-label">الحالة</span>
+        <select class="at-input" [value]="status()" (change)="onStatus($event)">
+          <option value="">كل الحالات</option>
+          <option value="Pending">قيد المراجعة</option>
+          <option value="Approved">معتمد</option>
+          <option value="Rejected">مرفوض</option>
+          <option value="Resolved">تم العثور</option>
+        </select>
+      </label>
+
+      <label class="at-field" style="margin-bottom: 0">
+        <span class="at-label">النوع</span>
+        <select class="at-input" [value]="type()" (change)="onType($event)">
+          <option value="">الكل</option>
+          <option value="Missing">طفل مفقود</option>
+          <option value="Found">طفل عثور عليه</option>
+        </select>
+      </label>
+
+      <div class="at-row">
+        <button class="at-btn at-btn--navy" type="submit">تطبيق</button>
+      </div>
+    </form>
+
+    @if (error()) {
+      <div class="at-notice at-notice--error" role="alert" style="margin-top: var(--space-6)">{{ error() }}</div>
+    }
+
+    @if (loading()) {
+      <p class="at-muted" style="margin-top: var(--space-6)">جارٍ التحميل…</p>
+    } @else if (result(); as data) {
+      <p class="at-small" style="margin: var(--space-6) 0 var(--space-3)">
+        {{ data.totalCount }} بلاغ · صفحة {{ data.page }} من {{ data.totalPages || 1 }}
+      </p>
+
+      @if (data.items.length === 0) {
+        <div class="at-empty">لا توجد بلاغات في هذه القائمة.</div>
+      } @else {
+        <table class="at-table">
+          <thead>
+            <tr>
+              <th>رقم البلاغ</th>
+              <th>النوع</th>
+              <th>اسم الطفل</th>
+              <th>المحافظة</th>
+              <th>الحالة</th>
+              <th>تاريخ التقديم</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of data.items; track item.id) {
+              <tr>
+                <td dir="ltr" style="font-variant-numeric: tabular-nums">{{ item.reportNumber }}</td>
+                <td>{{ typeLabels[item.type] }}</td>
+                <td>{{ item.childName }}</td>
+                <td>{{ item.governorate }}</td>
+                <td><span class="at-badge" [class]="'at-badge ' + badgeClass(item.status)">{{ statusLabels[item.status] }}</span></td>
+                <td>{{ item.createdAt | date: 'd MMM y' }}</td>
+                <td><a [routerLink]="['/authority', item.id]">مراجعة</a></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        @if (data.totalPages > 1) {
+          <div class="at-pager">
+            <button class="at-btn at-btn--outline" type="button" [disabled]="!data.hasPrevious" (click)="go(data.page - 1)">السابق</button>
+            <span>صفحة {{ data.page }} من {{ data.totalPages }}</span>
+            <button class="at-btn at-btn--outline" type="button" [disabled]="!data.hasNext" (click)="go(data.page + 1)">التالي</button>
+          </div>
+        }
+      }
+    }
+  </div>
+</section>

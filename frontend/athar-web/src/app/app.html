@@ -1,0 +1,78 @@
+<div class="at-notice-bar">
+  <div class="at-notice-bar__in">
+    <span>نحرص على حماية بياناتك، وكل بلاغ تراجعه الجهة المختصة قبل اتخاذ أي إجراء</span>
+    <span>في حالة الطوارئ اتصل بالشرطة على <a href="tel:122">122</a></span>
+  </div>
+</div>
+
+<header class="at-header">
+  <div class="at-header__in">
+    <a class="at-brand" routerLink="/" (click)="closeMenu()">
+      <span class="at-brand__mark" aria-hidden="true">أ</span>
+      <span>أثر</span>
+    </a>
+
+    <button
+      type="button"
+      class="at-menu-toggle"
+      aria-label="القائمة"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="toggleMenu()">
+      ☰
+    </button>
+
+    <nav class="at-nav" [class.is-open]="menuOpen()" aria-label="التنقل الرئيسي">
+      <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">الرئيسية</a>
+      <a routerLink="/about" routerLinkActive="is-active" (click)="closeMenu()">من نحن</a>
+      <a routerLink="/how-we-work" routerLinkActive="is-active" (click)="closeMenu()">كيف نعمل</a>
+      <a routerLink="/missing" routerLinkActive="is-active" (click)="closeMenu()">الأطفال المفقودون</a>
+      <a routerLink="/contact" routerLinkActive="is-active" (click)="closeMenu()">تواصل معنا</a>
+    </nav>
+
+    <div class="at-header__actions">
+      @if (auth.isLoggedIn()) {
+        @if (auth.isAuthority()) {
+          <a class="at-btn at-btn--outline" routerLink="/authority">بلاغات الجهة المختصة</a>
+        }
+        <span class="at-user">{{ auth.currentUser()?.fullName }}</span>
+        <button type="button" class="at-btn at-btn--ghost" (click)="logout()">خروج</button>
+      } @else {
+        <a class="at-btn at-btn--navy" routerLink="/login">تسجيل الدخول</a>
+      }
+      <a class="at-btn at-btn--primary" routerLink="/report">أبلغ الآن</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <router-outlet />
+</main>
+
+<footer class="at-footer">
+  <div class="at-container">
+    <div class="at-footer__grid">
+      <div>
+        <h3>أثر</h3>
+        <p>منصة تربط بلاغات الأطفال المفقودين بحالات المعثور عليهم، وتراجع الجهة المختصة كل بلاغ قبل نشره.</p>
+        <p class="at-footer__tagline">بجهودنا المشتركة تكتمل العائلات</p>
+      </div>
+      <div>
+        <h3>الصفحات</h3>
+        <a routerLink="/missing">الأطفال المفقودون</a>
+        <a routerLink="/report">أبلغ الآن</a>
+        <a routerLink="/how-we-work">كيف نعمل</a>
+        <a routerLink="/about">من نحن</a>
+        <a routerLink="/contact">تواصل معنا</a>
+      </div>
+      <div>
+        <h3>الطوارئ</h3>
+        <p>في حالة الطوارئ اتصل بالشرطة على <a href="tel:122">122</a>.</p>
+        <p>أثر لا يغني عن تحرير محضر رسمي في قسم الشرطة.</p>
+      </div>
+    </div>
+    <div class="at-footer__legal">
+      <span>© 2026 أثر. جميع الحقوق محفوظة.</span>
+      <span>البيانات المعروضة في هذا الموقع بيانات تجريبية للعرض.</span>
+    </div>
+  </div>
+</footer>

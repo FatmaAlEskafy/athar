@@ -1,0 +1,152 @@
+<section class="at-hero">
+  <div class="at-container at-hero__in">
+    <nav class="at-crumb" aria-label="مسار التنقل">
+      <a routerLink="/">الرئيسية</a>
+      <span aria-hidden="true">/</span>
+      <a routerLink="/authority">بلاغات الجهة المختصة</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">مراجعة بلاغ</span>
+    </nav>
+    <h1>مراجعة بلاغ</h1>
+    <p>راجع البيانات، ثم اعتمد البلاغ أو ارفضه، واطّلع على الحالات المحتملة.</p>
+    <span class="at-hero__mark" aria-hidden="true">أ</span>
+  </div>
+</section>
+
+<section class="at-section">
+  <div class="at-container">
+    @if (loading()) {
+      <p class="at-muted">جارٍ التحميل…</p>
+    } @else if (error()) {
+      <div class="at-empty">
+        <p>{{ error() }}</p>
+        <a class="at-btn at-btn--outline" routerLink="/authority" style="margin-top: var(--space-4)">رجوع للقائمة</a>
+      </div>
+    } @else if (report(); as item) {
+      <div class="at-grid at-grid--2" style="align-items: start">
+        <div class="at-stack">
+          <div class="at-card">
+            <div class="at-spread" style="margin-bottom: var(--space-4)">
+              <div class="at-row">
+                <span class="at-badge" [class]="'at-badge ' + (item.status === 'Pending' ? 'at-badge--review' : item.status === 'Approved' ? 'at-badge--approved' : item.status === 'Rejected' ? 'at-badge--error' : 'at-badge--found')">
+                  {{ statusLabels[item.status] }}
+                </span>
+                <span class="at-badge at-badge--closed">{{ typeLabels[item.type] }}</span>
+              </div>
+              <span class="at-small" dir="ltr">{{ item.reportNumber }}</span>
+            </div>
+
+            <h2 style="font-size: 26px; margin-bottom: var(--space-4)">{{ item.childName }}</h2>
+
+            <dl class="at-dl">
+              <div><dt>العمر</dt><dd>{{ item.age ? item.age + ' سنة' : (item.birthYear ? 'سنة الميلاد ' + item.birthYear : 'غير محدد') }}</dd></div>
+              <div><dt>النوع</dt><dd>{{ genderLabels[item.gender] }}</dd></div>
+              <div><dt>المحافظة</dt><dd>{{ item.governorate }}</dd></div>
+              <div><dt>المنطقة</dt><dd>{{ item.area }}</dd></div>
+              <div><dt>تاريخ الواقعة</dt><dd>{{ item.incidentDate | date: 'd MMMM y' }}</dd></div>
+              <div><dt>الوقت</dt><dd>{{ item.incidentTime || 'غير محدد' }}</dd></div>
+              <div><dt>مقدّم البلاغ</dt><dd>{{ item.reporterName }}</dd></div>
+              <div><dt>الهاتف</dt><dd dir="ltr">{{ item.reporterPhone }}</dd></div>
+              <div><dt>صلة القرابة</dt><dd>{{ item.reporterRelation || 'غير محدد' }}</dd></div>
+              <div><dt>تاريخ التقديم</dt><dd>{{ item.createdAt | date: 'd MMM y' }}</dd></div>
+            </dl>
+
+            @if (item.description) {
+              <h3 style="margin: var(--space-6) 0 var(--space-2)">الوصف</h3>
+              <p class="at-muted">{{ item.description }}</p>
+            }
+
+            @if (item.clothing) {
+              <h3 style="margin: var(--space-6) 0 var(--space-2)">الملابس</h3>
+              <p class="at-muted">{{ item.clothing }}</p>
+            }
+
+            @if (item.reviewNote) {
+              <h3 style="margin: var(--space-6) 0 var(--space-2)">ملاحظة المراجعة</h3>
+              <p class="at-muted">{{ item.reviewNote }}</p>
+            }
+          </div>
+
+          <div class="at-card">
+            <h3 style="margin-bottom: var(--space-3)">إجراء المراجعة</h3>
+
+            <label class="at-field">
+              <span class="at-label">ملاحظة <span class="at-opt">(مطلوبة عند الرفض)</span></span>
+              <textarea class="at-input" [value]="note()" (input)="onNote($event)" placeholder="سبب القرار أو ملاحظة للملف"></textarea>
+            </label>
+
+            @if (actionError()) {
+              <div class="at-notice at-notice--error" role="alert" style="margin-bottom: var(--space-3)">{{ actionError() }}</div>
+            }
+
+            @if (actionDone()) {
+              <div class="at-notice" role="status" style="margin-bottom: var(--space-3)">{{ actionDone() }}</div>
+            }
+
+            <div class="at-row">
+              <button class="at-btn at-btn--primary" type="button" [disabled]="busy()" (click)="approve()">اعتماد البلاغ</button>
+              <button class="at-btn at-btn--outline" type="button" [disabled]="busy()" (click)="reject()">رفض البلاغ</button>
+              <button class="at-btn at-btn--navy" type="button" [disabled]="busy()" (click)="resolve()">تم العثور · إغلاق الحالة</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="at-stack">
+          @if (photo()) {
+            <div class="at-card" style="padding: 0; overflow: hidden">
+              <div class="at-child-card__photo" style="aspect-ratio: 1 / 1">
+                <img [src]="photo()" [alt]="'صورة ' + item.childName" />
+              </div>
+            </div>
+          }
+
+          <div class="at-card">
+            <div class="at-spread" style="margin-bottom: var(--space-4)">
+              <h3>الحالات المحتملة</h3>
+              <span class="at-small">{{ matches().length }} حالة</span>
+            </div>
+
+            <p class="at-small" style="margin-bottom: var(--space-4)">
+              المطابقة الذكية تقترح حالات متشابهة للمراجعة، وهي لا تحدد هوية أي طفل. القرار للجهة المختصة.
+            </p>
+
+            @if (matches().length === 0) {
+              <div class="at-empty">لا توجد حالات محتملة لهذا البلاغ.</div>
+            } @else {
+              <div class="at-stack">
+                @for (candidate of matches(); track candidate.report.id) {
+                  <article style="border: 1px solid var(--card-line); border-radius: var(--radius-md); padding: var(--space-4)">
+                    <div class="at-spread" style="margin-bottom: var(--space-2)">
+                      <div>
+                        <p style="font-weight: 700; color: var(--navy)">{{ candidate.report.childName }}</p>
+                        <p class="at-small">
+                          {{ typeLabels[candidate.report.type] }} ·
+                          {{ candidate.report.governorate }} · {{ candidate.report.area }}
+                          @if (candidate.report.age) { · {{ candidate.report.age }} سنة }
+                        </p>
+                      </div>
+                      <div style="text-align: center">
+                        <p class="at-score">{{ candidate.score }}</p>
+                        <p class="at-small">درجة التشابه</p>
+                      </div>
+                    </div>
+
+                    <div class="at-meter" style="margin-bottom: var(--space-3)">
+                      <div class="at-meter__fill" [style.width.%]="candidate.score"></div>
+                    </div>
+
+                    <div class="at-row" style="gap: var(--space-2)">
+                      @for (reason of candidate.reasons; track reason.label) {
+                        <span class="at-badge at-badge--closed">{{ reason.label }} {{ reason.points }}/{{ reason.maxPoints }}</span>
+                      }
+                    </div>
+                  </article>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</section>

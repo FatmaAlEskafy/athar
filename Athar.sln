@@ -1,0 +1,27 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "backend", "backend", "{682C0C34-CBF2-4CFB-8BB4-A7D2E13A8252}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Athar.Api", "backend\Athar.Api\Athar.Api.csproj", "{CEB7370C-FC20-4E43-96F2-DFE8E9088AC2}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{CEB7370C-FC20-4E43-96F2-DFE8E9088AC2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CEB7370C-FC20-4E43-96F2-DFE8E9088AC2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CEB7370C-FC20-4E43-96F2-DFE8E9088AC2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CEB7370C-FC20-4E43-96F2-DFE8E9088AC2}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{CEB7370C-FC20-4E43-96F2-DFE8E9088AC2} = {682C0C34-CBF2-4CFB-8BB4-A7D2E13A8252}
+	EndGlobalSection
+EndGlobal

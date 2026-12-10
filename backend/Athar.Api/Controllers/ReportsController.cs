@@ -1,0 +1,106 @@
+using System.Security.Claims;
+using Athar.Api.DTOs;
+using Athar.Api.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Athar.Api.Controllers;
+
+[ApiController]
+[Route("api/reports")]
+public class ReportsController : ControllerBase
+{
+    private const string AuthorityRoles = "Authority,Admin";
+
+    private readonly IReportService _reports;
+
+    public ReportsController(IReportService reports)
+    {
+        _reports = reports;
+    }
+
+    private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0");
+
+    // ---------------------------------------------------------------------
+    // Public: only approved missing-child reports. Found-child reports are
+    // never exposed here.
+    // ---------------------------------------------------------------------
+
+    [HttpGet("public")]
+    [AllowAnonymous]
+    public async Task<ActionResult<PagedResult<ReportDto>>> GetPublic([FromQuery] ReportQuery query, CancellationToken ct)
+    {
+        return Ok(await _reports.GetPublicPagedAsync(query, ct));
+    }
+
+    [HttpGet("public/{id:int}")]
+    [AllowAnonymous]
+    public async Task<ActionResult<ReportDto>> GetPublicById(int id, CancellationToken ct)
+    {
+        return Ok(await _reports.GetPublicByIdAsync(id, ct));
+    }
+
+    /// <summary>Anyone can submit a report. It stays pending until the competent authority reviews it.</summary>
+    [HttpPost]
+    [AllowAnonymous]
+    [RequestSizeLimit(6 * 1024 * 1024)]
+    public async Task<ActionResult<ReportDto>> Create([FromForm] CreateReportRequest request, CancellationToken ct)
+    {
+        var created = await _reports.CreateAsync(request, ct);
+        return CreatedAtAction(nameof(GetPublicById), new { id = created.Id }, created);
+    }
+
+    // ---------------------------------------------------------------------
+    // Authority / admin only
+    // ---------------------------------------------------------------------
+
+    [HttpGet]
+    [Authorize(Roles = AuthorityRoles)]
+    public async Task<ActionResult<PagedResult<ReportDto>>> GetQueue([FromQuery] ReportQuery query, CancellationToken ct)
+    {
+        return Ok(await _reports.GetPagedAsync(query, ct));
+    }
+
+    [HttpGet("stats")]
+    [Authorize(Roles = AuthorityRoles)]
+    public async Task<ActionResult<ReportStatsDto>> GetStats(CancellationToken ct)
+    {
+        return Ok(await _reports.GetStatsAsync(ct));
+    }
+
+    [HttpGet("{id:int}")]
+    [Authorize(Roles = AuthorityRoles)]
+    public async Task<ActionResult<ReportDto>> GetById(int id, CancellationToken ct)
+    {
+        return Ok(await _reports.GetByIdAsync(id, ct));
+    }
+
+    [HttpPost("{id:int}/approve")]
+    [Authorize(Roles = AuthorityRoles)]
+    public async Task<ActionResult<ReportDto>> Approve(int id, [FromBody] ReviewRequest request, CancellationToken ct)
+    {
+        return Ok(await _reports.ApproveAsync(id, CurrentUserId, request, ct));
+    }
+
+    [HttpPost("{id:int}/reject")]
+    [Authorize(Roles = AuthorityRoles)]
+    public async Task<ActionResult<ReportDto>> Reject(int id, [FromBody] ReviewRequest request, CancellationToken ct)
+    {
+        return Ok(await _reports.RejectAsync(id, CurrentUserId, request, ct));
+    }
+
+    [HttpPost("{id:int}/resolve")]
+    [Authorize(Roles = AuthorityRoles)]
+    public async Task<ActionResult<ReportDto>> Resolve(int id, [FromBody] ReviewRequest request, CancellationToken ct)
+    {
+        return Ok(await _reports.ResolveAsync(id, CurrentUserId, request, ct));
+    }
+
+    /// <summary>Ranked candidate matches for this report, highest score first.</summary>
+    [HttpGet("{id:int}/matches")]
+    [Authorize(Roles = AuthorityRoles)]
+    public async Task<ActionResult<List<MatchCandidateDto>>> GetMatches(int id, CancellationToken ct)
+    {
+        return Ok(await _reports.GetMatchesAsync(id, ct));
+    }
+}

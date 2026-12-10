@@ -1,0 +1,81 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import {
+  MatchCandidate,
+  PagedResult,
+  PublicReportQuery,
+  QueueQuery,
+  ReportDto,
+  ReportStats
+} from '../models/report.models';
+
+@Injectable({ providedIn: 'root' })
+export class ReportService {
+  private readonly http = inject(HttpClient);
+  private readonly url = `${environment.apiBaseUrl}/reports`;
+
+  /** Turns the relative photo path the API returns into a full URL the browser can load. */
+  photoUrl(report: ReportDto): string | null {
+    return report.photoUrl ? `${environment.apiOrigin}${report.photoUrl}` : null;
+  }
+
+  getPublicReports(query: PublicReportQuery): Observable<PagedResult<ReportDto>> {
+    let params = new HttpParams();
+
+    if (query.search) params = params.set('search', query.search);
+    if (query.governorate) params = params.set('governorate', query.governorate);
+    if (query.gender) params = params.set('gender', query.gender);
+    if (query.ageFrom != null) params = params.set('ageFrom', query.ageFrom);
+    if (query.ageTo != null) params = params.set('ageTo', query.ageTo);
+
+    params = params.set('page', query.page ?? 1).set('pageSize', query.pageSize ?? 9);
+
+    return this.http.get<PagedResult<ReportDto>>(`${this.url}/public`, { params });
+  }
+
+  getPublicReport(id: number): Observable<ReportDto> {
+    return this.http.get<ReportDto>(`${this.url}/public/${id}`);
+  }
+
+  createReport(form: FormData): Observable<ReportDto> {
+    return this.http.post<ReportDto>(this.url, form);
+  }
+
+  getQueue(query: QueueQuery): Observable<PagedResult<ReportDto>> {
+    let params = new HttpParams();
+
+    if (query.search) params = params.set('search', query.search);
+    if (query.status) params = params.set('status', query.status);
+    if (query.type) params = params.set('type', query.type);
+
+    params = params.set('page', query.page ?? 1).set('pageSize', query.pageSize ?? 10);
+
+    return this.http.get<PagedResult<ReportDto>>(this.url, { params });
+  }
+
+  getReport(id: number): Observable<ReportDto> {
+    return this.http.get<ReportDto>(`${this.url}/${id}`);
+  }
+
+  getMatches(id: number): Observable<MatchCandidate[]> {
+    return this.http.get<MatchCandidate[]>(`${this.url}/${id}/matches`);
+  }
+
+  getStats(): Observable<ReportStats> {
+    return this.http.get<ReportStats>(`${this.url}/stats`);
+  }
+
+  approve(id: number, note: string | null): Observable<ReportDto> {
+    return this.http.post<ReportDto>(`${this.url}/${id}/approve`, { note });
+  }
+
+  reject(id: number, note: string): Observable<ReportDto> {
+    return this.http.post<ReportDto>(`${this.url}/${id}/reject`, { note });
+  }
+
+  resolve(id: number, note: string | null): Observable<ReportDto> {
+    return this.http.post<ReportDto>(`${this.url}/${id}/resolve`, { note });
+  }
+}

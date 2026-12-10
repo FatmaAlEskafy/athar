@@ -1,0 +1,240 @@
+<section class="at-hero">
+  <div class="at-container at-hero__in">
+    <nav class="at-crumb" aria-label="مسار التنقل">
+      <a routerLink="/">الرئيسية</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">أبلغ الآن</span>
+    </nav>
+    <h1>أبلغ الآن</h1>
+    <p>نموذج واحد لبلاغ طفل مفقود أو طفل عُثر عليه. كل بلاغ تراجعه الجهة المختصة قبل اتخاذ أي إجراء.</p>
+    <span class="at-hero__mark" aria-hidden="true">أ</span>
+  </div>
+</section>
+
+<section class="at-section">
+  <div class="at-container">
+    @if (created(); as report) {
+      <div class="at-card at-card--pad-lg" style="max-width: 760px; margin: 0 auto">
+        <span class="at-chip" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="m8.5 12 2.5 2.5 4.5-5" />
+          </svg>
+        </span>
+        <h2 style="margin-bottom: var(--space-2)">تم استلام بلاغك</h2>
+        <p class="at-muted" style="margin-bottom: var(--space-6)">
+          رقم البلاغ الخاص بك:
+        </p>
+        <div class="at-notice" style="font-size: 20px; font-weight: 700; color: var(--navy)" dir="ltr">
+          {{ report.reportNumber }}
+        </div>
+
+        <h3 style="margin: var(--space-6) 0 var(--space-2)">ما يحدث بعد ذلك</h3>
+        <ul class="at-list-check">
+          <li>يراجع الجهة المختصة البلاغ للتحقق من بياناته.</li>
+          <li>لا يظهر البلاغ في قائمة الأطفال المفقودين قبل اعتماده.</li>
+          <li>بلاغات الأطفال المعثور عليهم لا تُنشر للعامة، وتصل إلى الجهة المختصة فقط.</li>
+          <li>في حالة الطوارئ اتصل بالشرطة على <a href="tel:122">122</a>.</li>
+        </ul>
+
+        <div class="at-row" style="margin-top: var(--space-6)">
+          <button class="at-btn at-btn--primary" type="button" (click)="startAnother()">تقديم بلاغ آخر</button>
+          <a class="at-btn at-btn--outline" routerLink="/missing">عرض البلاغات المعتمدة</a>
+        </div>
+      </div>
+    } @else {
+      <div class="at-grid at-grid--2" style="align-items: start">
+        <form class="at-card at-card--pad-lg" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <h3 style="margin-bottom: var(--space-2)">نوع البلاغ</h3>
+          <div class="at-row" style="margin-bottom: var(--space-6)">
+            <button
+              type="button"
+              class="at-btn"
+              [class.at-btn--navy]="type() === 'Missing'"
+              [class.at-btn--outline]="type() !== 'Missing'"
+              (click)="setType('Missing')">
+              طفل مفقود
+            </button>
+            <button
+              type="button"
+              class="at-btn"
+              [class.at-btn--navy]="type() === 'Found'"
+              [class.at-btn--outline]="type() !== 'Found'"
+              (click)="setType('Found')">
+              طفل عُثر عليه
+            </button>
+          </div>
+
+          @if (type() === 'Found') {
+            <div class="at-notice" style="margin-bottom: var(--space-6)">
+              <span aria-hidden="true">•</span>
+              <span>بلاغات الأطفال المعثور عليهم لا تُنشر للعامة، وتصل إلى الجهة المختصة فقط.</span>
+            </div>
+          }
+
+          <label class="at-field">
+            <span class="at-label">اسم الطفل <span class="at-req" aria-hidden="true">*</span></span>
+            <input
+              class="at-input"
+              type="text"
+              formControlName="childName"
+              aria-required="true"
+              [attr.aria-invalid]="showError('childName')"
+              placeholder="اكتب اسم الطفل" />
+            @if (showError('childName')) {
+              <span class="at-error">اكتب اسم الطفل.</span>
+            }
+          </label>
+
+          <div class="at-grid at-grid--2">
+            <label class="at-field">
+              <span class="at-label">العمر <span class="at-opt">(اختياري)</span></span>
+              <input class="at-input" type="number" min="0" max="18" formControlName="age" />
+              @if (showError('age')) {
+                <span class="at-error">العمر لازم يكون بين 0 و18.</span>
+              }
+            </label>
+
+            <label class="at-field">
+              <span class="at-label">سنة الميلاد <span class="at-opt">(اختياري)</span></span>
+              <input class="at-input" type="number" formControlName="birthYear" />
+            </label>
+          </div>
+
+          @if (form.hasError('ageOrBirthYear') && submitted()) {
+            <span class="at-error" style="margin-top: -8px; margin-bottom: 12px">
+              اكتب العمر أو سنة الميلاد.
+            </span>
+          }
+
+          <label class="at-field">
+            <span class="at-label">النوع</span>
+            <select class="at-input" formControlName="gender">
+              <option value="Unknown">غير محدد</option>
+              <option value="Male">ذكر</option>
+              <option value="Female">أنثى</option>
+            </select>
+          </label>
+
+          <div class="at-grid at-grid--2">
+            <label class="at-field">
+              <span class="at-label">المحافظة <span class="at-req" aria-hidden="true">*</span></span>
+              <select class="at-input" formControlName="governorate" aria-required="true" [attr.aria-invalid]="showError('governorate')">
+                <option value="">اختر المحافظة</option>
+                @for (item of governorates; track item) {
+                  <option [value]="item">{{ item }}</option>
+                }
+              </select>
+              @if (showError('governorate')) {
+                <span class="at-error">اختر المحافظة.</span>
+              }
+            </label>
+
+            <label class="at-field">
+              <span class="at-label">المنطقة <span class="at-req" aria-hidden="true">*</span></span>
+              <input class="at-input" type="text" formControlName="area" aria-required="true" placeholder="اسم المنطقة أو الشارع" />
+              @if (showError('area')) {
+                <span class="at-error">اكتب اسم المنطقة.</span>
+              }
+            </label>
+          </div>
+
+          <div class="at-grid at-grid--2">
+            <label class="at-field">
+              <span class="at-label">تاريخ الواقعة <span class="at-req" aria-hidden="true">*</span></span>
+              <input class="at-input" type="date" formControlName="incidentDate" aria-required="true" [attr.aria-invalid]="showError('incidentDate')" />
+              @if (showError('incidentDate')) {
+                <span class="at-error">اختر تاريخًا صحيحًا، وليس في المستقبل.</span>
+              }
+            </label>
+
+            <label class="at-field">
+              <span class="at-label">الوقت <span class="at-opt">(اختياري)</span></span>
+              <input class="at-input" type="time" formControlName="incidentTime" />
+            </label>
+          </div>
+
+          <label class="at-field">
+            <span class="at-label">الوصف <span class="at-opt">(اختياري)</span></span>
+            <textarea class="at-input" formControlName="description" placeholder="أي تفاصيل تساعد على التعرف على الطفل"></textarea>
+          </label>
+
+          <label class="at-field">
+            <span class="at-label">الملابس عند آخر ظهور <span class="at-opt">(اختياري)</span></span>
+            <input class="at-input" type="text" formControlName="clothing" placeholder="مثال: قميص أزرق وبنطلون كحلي" />
+          </label>
+
+          <label class="at-field">
+            <span class="at-label">صورة الطفل <span class="at-opt">(اختياري)</span></span>
+            <input class="at-input" type="file" accept="image/jpeg,image/png,image/webp" (change)="onPhoto($event)" />
+            <span class="at-help">JPG أو PNG أو WebP، بحد أقصى 5 ميجابايت.</span>
+            @if (photoName()) {
+              <span class="at-help">الملف المختار: {{ photoName() }}</span>
+            }
+          </label>
+
+          <h3 style="margin: var(--space-6) 0 var(--space-4)">بيانات التواصل معك</h3>
+
+          <label class="at-field">
+            <span class="at-label">اسمك <span class="at-req" aria-hidden="true">*</span></span>
+            <input class="at-input" type="text" formControlName="reporterName" aria-required="true" />
+            @if (showError('reporterName')) {
+              <span class="at-error">اكتب اسمك بالكامل.</span>
+            }
+          </label>
+
+          <div class="at-grid at-grid--2">
+            <label class="at-field">
+              <span class="at-label">رقم الموبايل <span class="at-req" aria-hidden="true">*</span></span>
+              <input class="at-input at-input--ltr" type="tel" formControlName="reporterPhone" aria-required="true" placeholder="01xxxxxxxxx" />
+              @if (showError('reporterPhone')) {
+                <span class="at-error">اكتب رقم موبايل صحيح.</span>
+              }
+            </label>
+
+            <label class="at-field">
+              <span class="at-label">صلة القرابة <span class="at-opt">(اختياري)</span></span>
+              <input class="at-input" type="text" formControlName="reporterRelation" placeholder="مثال: الأب أو الأم" />
+            </label>
+          </div>
+
+          @if (errorSummary()) {
+            <div class="at-notice at-notice--error" role="alert" style="margin-bottom: var(--space-4)">
+              {{ errorSummary() }}
+            </div>
+          }
+
+          <button class="at-btn at-btn--primary at-btn--lg" type="submit" [disabled]="saving()">
+            {{ saving() ? 'جارٍ الإرسال…' : 'إرسال البلاغ' }}
+          </button>
+
+          <p class="at-small" style="margin-top: var(--space-4)">
+            بيانات التواصل معك لا تُنشر للعامة، وتصل إلى الجهة المختصة فقط.
+          </p>
+        </form>
+
+        <aside class="at-stack">
+          <div class="at-sos">
+            <div>
+              <h3 style="margin-bottom: var(--space-2)">في حالة الطوارئ</h3>
+              <a class="at-sos__number" href="tel:122" aria-label="اتصل بالشرطة على الرقم 122">122</a>
+              <p class="at-small" style="margin-top: var(--space-2)">
+                اتصل بالشرطة على 122 فورًا. أثر لا يغني عن تحرير محضر رسمي في قسم الشرطة.
+              </p>
+            </div>
+          </div>
+
+          <div class="at-card">
+            <h3 style="margin-bottom: var(--space-2)">قبل الإرسال</h3>
+            <ul class="at-list-check">
+              <li>اكتب العمر أو سنة الميلاد، أحدهما يكفي.</li>
+              <li>اذكر المحافظة والمنطقة بدقة.</li>
+              <li>وصف الملابس يساعد على المطابقة.</li>
+              <li>الصورة اختيارية، وحدها الأقصى 5 ميجابايت.</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    }
+  </div>
+</section>

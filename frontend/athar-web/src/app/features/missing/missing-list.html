@@ -1,0 +1,114 @@
+<section class="at-hero">
+  <div class="at-container at-hero__in">
+    <nav class="at-crumb" aria-label="مسار التنقل">
+      <a routerLink="/">الرئيسية</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">الأطفال المفقودون</span>
+    </nav>
+    <h1>الأطفال المفقودون</h1>
+    <p>كل البلاغات المعتمدة من الجهة المختصة. بلاغات الأطفال المعثور عليهم لا تُنشر هنا.</p>
+    <span class="at-hero__mark" aria-hidden="true">أ</span>
+  </div>
+</section>
+
+<section class="at-section">
+  <div class="at-container">
+    <form class="at-toolbar" (ngSubmit)="apply()" novalidate>
+      <label class="at-field" style="margin-bottom: 0">
+        <span class="at-label">ابحث بالاسم أو المنطقة</span>
+        <input
+          class="at-input"
+          type="search"
+          [value]="search()"
+          (input)="onSearch($event)"
+          placeholder="مثال: طنطا" />
+      </label>
+
+      <label class="at-field" style="margin-bottom: 0">
+        <span class="at-label">المحافظة</span>
+        <select class="at-input" [value]="governorate()" (change)="onGovernorate($event)">
+          <option value="">كل المحافظات</option>
+          @for (item of governorates; track item) {
+            <option [value]="item">{{ item }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="at-field" style="margin-bottom: 0">
+        <span class="at-label">النوع</span>
+        <select class="at-input" [value]="gender()" (change)="onGender($event)">
+          <option value="">الكل</option>
+          <option value="Male">ذكر</option>
+          <option value="Female">أنثى</option>
+        </select>
+      </label>
+
+      <div class="at-row">
+        <button class="at-btn at-btn--primary" type="submit">ابحث عن طفل</button>
+        <button class="at-btn at-btn--ghost" type="button" (click)="reset()">مسح</button>
+      </div>
+    </form>
+
+    @if (error()) {
+      <div class="at-notice at-notice--error" role="alert" style="margin-top: var(--space-6)">
+        {{ error() }}
+      </div>
+    }
+
+    @if (loading()) {
+      <p class="at-muted" style="margin-top: var(--space-8)">جارٍ تحميل البلاغات…</p>
+    } @else if (result(); as data) {
+      <p class="at-small" style="margin-top: var(--space-6)">
+        {{ data.totalCount }} بلاغ معتمد · صفحة {{ data.page }} من {{ data.totalPages || 1 }}
+      </p>
+
+      @if (data.items.length === 0) {
+        <div class="at-empty" style="margin-top: var(--space-4)">
+          لا توجد بلاغات مطابقة لبحثك.
+        </div>
+      } @else {
+        <div class="at-grid at-grid--3" style="margin-top: var(--space-4)">
+          @for (item of data.items; track item.id) {
+            <article class="at-child-card">
+              <div class="at-child-card__photo">
+                @if (photo(item)) {
+                  <img [src]="photo(item)" [alt]="'صورة ' + item.childName" />
+                } @else {
+                  <span aria-hidden="true">{{ item.childName.charAt(0) }}</span>
+                }
+              </div>
+              <div class="at-child-card__body">
+                <span class="at-badge at-badge--missing">مفقود</span>
+                <h3 class="at-child-card__title">{{ item.childName }}</h3>
+                <p class="at-child-card__meta">
+                  @if (item.age) { {{ item.age }} سنة · }
+                  {{ item.governorate }} · {{ item.area }}
+                </p>
+                <p class="at-child-card__meta">آخر ظهور: {{ item.incidentDate | date: 'd MMMM y' }}</p>
+                <div class="at-child-card__foot">
+                  <a class="at-btn at-btn--outline" [routerLink]="['/missing', item.id]">تفاصيل البلاغ</a>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+
+        @if (data.totalPages > 1) {
+          <div class="at-pager">
+            <button class="at-btn at-btn--outline" type="button" [disabled]="!data.hasPrevious" (click)="go(data.page - 1)">
+              السابق
+            </button>
+            <span>صفحة {{ data.page }} من {{ data.totalPages }}</span>
+            <button class="at-btn at-btn--outline" type="button" [disabled]="!data.hasNext" (click)="go(data.page + 1)">
+              التالي
+            </button>
+          </div>
+        }
+      }
+
+      <p class="at-small" style="margin-top: var(--space-6)">
+        البيانات المعروضة بيانات تجريبية للعرض.
+      </p>
+    }
+  </div>
+</section>

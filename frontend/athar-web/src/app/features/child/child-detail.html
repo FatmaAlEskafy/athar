@@ -1,0 +1,108 @@
+<section class="at-hero">
+  <div class="at-container at-hero__in">
+    <nav class="at-crumb" aria-label="مسار التنقل">
+      <a routerLink="/">الرئيسية</a>
+      <span aria-hidden="true">/</span>
+      <a routerLink="/missing">الأطفال المفقودون</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">تفاصيل البلاغ</span>
+    </nav>
+    <h1>{{ report()?.childName || 'تفاصيل البلاغ' }}</h1>
+    <p>بلاغ معتمد من الجهة المختصة.</p>
+    <span class="at-hero__mark" aria-hidden="true">أ</span>
+  </div>
+</section>
+
+<section class="at-section">
+  <div class="at-container">
+    @if (loading()) {
+      <p class="at-muted">جارٍ تحميل البلاغ…</p>
+    } @else if (error()) {
+      <div class="at-empty">
+        <p>{{ error() }}</p>
+        <a class="at-btn at-btn--outline" routerLink="/missing" style="margin-top: var(--space-4)">
+          رجوع إلى القائمة
+        </a>
+      </div>
+    } @else if (report(); as item) {
+      <div class="at-grid at-grid--2" style="align-items: start">
+        <div class="at-card" style="padding: 0; overflow: hidden">
+          <div class="at-child-card__photo" style="aspect-ratio: 1 / 1">
+            @if (photo()) {
+              <img [src]="photo()" [alt]="'صورة ' + item.childName" />
+            } @else {
+              <span aria-hidden="true" style="font-size: 72px">{{ item.childName.charAt(0) }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="at-stack">
+          <div class="at-card">
+            <div class="at-spread" style="margin-bottom: var(--space-4)">
+              <span class="at-badge at-badge--missing">مفقود</span>
+              <span class="at-small" dir="ltr" style="font-variant-numeric: tabular-nums">
+                {{ item.reportNumber }}
+              </span>
+            </div>
+
+            <h2 style="font-size: 26px; margin-bottom: var(--space-4)">{{ item.childName }}</h2>
+
+            <dl class="at-dl">
+              <div>
+                <dt>العمر</dt>
+                <dd>{{ item.age ? item.age + ' سنة' : (item.birthYear ? 'سنة الميلاد ' + item.birthYear : 'غير محدد') }}</dd>
+              </div>
+              <div>
+                <dt>النوع</dt>
+                <dd>{{ genderLabels[item.gender] }}</dd>
+              </div>
+              <div>
+                <dt>المحافظة</dt>
+                <dd>{{ item.governorate }}</dd>
+              </div>
+              <div>
+                <dt>المنطقة</dt>
+                <dd>{{ item.area }}</dd>
+              </div>
+              <div>
+                <dt>تاريخ الواقعة</dt>
+                <dd>{{ item.incidentDate | date: 'd MMMM y' }}</dd>
+              </div>
+              <div>
+                <dt>الوقت</dt>
+                <dd>{{ item.incidentTime || 'غير محدد' }}</dd>
+              </div>
+            </dl>
+          </div>
+
+          @if (item.description) {
+            <div class="at-card">
+              <h3 style="margin-bottom: var(--space-2)">الوصف</h3>
+              <p class="at-muted">{{ item.description }}</p>
+            </div>
+          }
+
+          @if (item.clothing) {
+            <div class="at-card">
+              <h3 style="margin-bottom: var(--space-2)">الملابس عند آخر ظهور</h3>
+              <p class="at-muted">{{ item.clothing }}</p>
+            </div>
+          }
+
+          <div class="at-notice">
+            <span aria-hidden="true">•</span>
+            <span>
+              إذا لديك معلومة عن هذا الطفل، اتصل بالشرطة على <a href="tel:122">122</a> وقدّم
+              المعلومات للجهة المختصة. بيانات التواصل مع مقدّم البلاغ لا تُنشر للعامة.
+            </span>
+          </div>
+
+          <div class="at-row">
+            <a class="at-btn at-btn--primary" routerLink="/report">تقديم بلاغ آخر</a>
+            <a class="at-btn at-btn--outline" routerLink="/missing">رجوع إلى القائمة</a>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</section>

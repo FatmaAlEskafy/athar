@@ -1,0 +1,30 @@
+# ---- .NET build output ----
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.idea/
+
+# ---- SQLite database (created on first run) ----
+*.db
+*.db-shm
+*.db-wal
+
+# ---- Uploaded photos (runtime data, not source) ----
+backend/Athar.Api/wwwroot/uploads/*
+!backend/Athar.Api/wwwroot/uploads/.gitkeep
+
+# ---- Node / Angular ----
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+yarn-error.log*
+
+# ---- Local secrets and environment overrides ----
+.env
+.env.*
+appsettings.Local.json
+appsettings.Production.json
+*.pfx

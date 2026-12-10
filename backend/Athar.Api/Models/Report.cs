@@ -1,0 +1,60 @@
+namespace Athar.Api.Models;
+
+/// <summary>
+/// One report: either a missing child or a found child.
+/// A report is invisible to the public until the competent authority approves it.
+/// </summary>
+public class Report
+{
+    public int Id { get; set; }
+
+    /// <summary>Human readable reference shown to the reporter, e.g. ATH-26-1058.</summary>
+    public string ReportNumber { get; set; } = string.Empty;
+
+    public ReportType Type { get; set; }
+
+    public string ChildName { get; set; } = string.Empty;
+
+    public int? Age { get; set; }
+
+    /// <summary>Used when the exact age is not known.</summary>
+    public int? BirthYear { get; set; }
+
+    public Gender Gender { get; set; } = Gender.Unknown;
+
+    public string Governorate { get; set; } = string.Empty;
+
+    public string Area { get; set; } = string.Empty;
+
+    public DateTime IncidentDate { get; set; }
+
+    /// <summary>Free text such as "14:30" or "بعد العصر".</summary>
+    public string? IncidentTime { get; set; }
+
+    public string? Description { get; set; }
+
+    public string? Clothing { get; set; }
+
+    public string ReporterName { get; set; } = string.Empty;
+
+    public string ReporterPhone { get; set; } = string.Empty;
+
+    public string? ReporterRelation { get; set; }
+
+    /// <summary>Relative path under wwwroot, e.g. uploads/ab12.jpg.</summary>
+    public string? PhotoPath { get; set; }
+
+    public ReportStatus Status { get; set; } = ReportStatus.Pending;
+
+    public string? ReviewNote { get; set; }
+
+    public DateTime? ReviewedAt { get; set; }
+
+    public int? ReviewedByUserId { get; set; }
+
+    public User? ReviewedBy { get; set; }
+
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public DateTime? UpdatedAt { get; set; }
+}
