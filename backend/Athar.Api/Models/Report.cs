@@ -41,8 +41,15 @@ public class Report
 
     public string? ReporterRelation { get; set; }
 
-    /// <summary>Relative path under wwwroot, e.g. uploads/ab12.jpg.</summary>
+    /// <summary>Relative path under wwwroot, e.g. uploads/ab12.jpg. The first photo.</summary>
     public string? PhotoPath { get; set; }
+
+    /// <summary>
+    /// Every photo of the child as a JSON array of relative paths, in the order they were sent
+    /// (up to three). PhotoPath keeps the first one, so rows written before this column existed
+    /// and anything that reads only PhotoPath still work.
+    /// </summary>
+    public string? PhotoPathsJson { get; set; }
 
     public ReportStatus Status { get; set; } = ReportStatus.Pending;
 

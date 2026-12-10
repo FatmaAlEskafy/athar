@@ -26,14 +26,32 @@
       </div>
     } @else if (report(); as item) {
       <div class="at-grid at-grid--2" style="align-items: start">
-        <div class="at-card" style="padding: 0; overflow: hidden">
-          <div class="at-child-card__photo" style="aspect-ratio: 1 / 1">
-            @if (photo()) {
-              <img [src]="photo()" [alt]="'صورة ' + item.childName" />
-            } @else {
-              <span aria-hidden="true" style="font-size: 72px">{{ item.childName.charAt(0) }}</span>
-            }
+        <div class="at-stack">
+          <div class="at-card" style="padding: 0; overflow: hidden">
+            <div class="at-child-card__photo" style="aspect-ratio: 1 / 1">
+              @if (photo()) {
+                <img [src]="photo()" [alt]="'صورة ' + item.childName" />
+              } @else {
+                <span aria-hidden="true" style="font-size: 72px">{{ item.childName.charAt(0) }}</span>
+              }
+            </div>
           </div>
+
+          @if (photos().length > 1) {
+            <div class="at-grid at-grid--3">
+              @for (image of photos(); track image; let i = $index) {
+                <button
+                  type="button"
+                  class="at-photo-thumb"
+                  [class.is-active]="i === activePhoto()"
+                  [attr.aria-label]="'الصورة ' + (i + 1)"
+                  [attr.aria-pressed]="i === activePhoto()"
+                  (click)="selectPhoto(i)">
+                  <img [src]="image" [alt]="'صورة ' + item.childName + ' رقم ' + (i + 1)" />
+                </button>
+              }
+            </div>
+          }
         </div>
 
         <div class="at-stack">
@@ -66,6 +84,28 @@
               إذا لديك معلومة عن هذا الطفل، اتصل بالشرطة على <a href="tel:122">122</a> وقدّم
               المعلومات للجهة المختصة. بيانات التواصل مع مقدّم البلاغ لا تُنشر للعامة.
             </span>
+          </div>
+
+          <div class="at-card">
+            <h3 style="margin-bottom: var(--space-2)">ساعد في وصول البلاغ</h3>
+            <p class="at-small at-muted" style="margin-bottom: var(--space-4)">
+              شارك البلاغ مع اللي تعرفهم. كل مشاركة ممكن تكون السبب في رجوع الطفل لأهله.
+            </p>
+
+            <div class="at-row">
+              <a class="at-btn at-btn--primary" [href]="whatsappHref()" target="_blank" rel="noopener">
+                مشاركة على واتساب
+              </a>
+              <a class="at-btn at-btn--outline" [href]="facebookHref()" target="_blank" rel="noopener">
+                مشاركة على فيسبوك
+              </a>
+              <button class="at-btn at-btn--outline" type="button" (click)="copyLink()">
+                {{ copied() ? 'تم نسخ الرابط ✓' : 'نسخ الرابط' }}
+              </button>
+              @if (canNativeShare()) {
+                <button class="at-btn at-btn--ghost" type="button" (click)="nativeShare()">مشاركة…</button>
+              }
+            </div>
           </div>
 
           <div class="at-row">

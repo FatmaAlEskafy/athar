@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Athar.Api.Common;
 using Athar.Api.Data;
 using Athar.Api.DTOs;
@@ -18,10 +19,14 @@ public interface IReportService
     Task<ReportDto> ResolveAsync(int id, int userId, ReviewRequest request, CancellationToken ct = default);
     Task<List<MatchCandidateDto>> GetMatchesAsync(int id, CancellationToken ct = default);
     Task<ReportStatsDto> GetStatsAsync(CancellationToken ct = default);
+    Task<TrackedReportDto> TrackAsync(string reportNumber, string phone, CancellationToken ct = default);
 }
 
 public class ReportService : IReportService
 {
+    /// <summary>How many photos one report may carry.</summary>
+    public const int MaxPhotos = 3;
+
     private readonly AppDbContext _db;
     private readonly IFileStorageService _files;
     private readonly IMatchingService _matching;
@@ -48,11 +53,28 @@ public class ReportService : IReportService
             throw AppException.BadRequest("تاريخ الواقعة لا يمكن أن يكون في المستقبل.");
         }
 
-        string? photoPath = null;
+        var uploads = new List<IFormFile>();
 
         if (request.Photo is not null)
         {
-            photoPath = await _files.SaveAsync(request.Photo, ct);
+            uploads.Add(request.Photo);
+        }
+
+        if (request.Photos is { Count: > 0 })
+        {
+            uploads.AddRange(request.Photos.Where(file => file.Length > 0));
+        }
+
+        if (uploads.Count > MaxPhotos)
+        {
+            throw AppException.BadRequest($"لحد {MaxPhotos} صور للبلاغ الواحد.");
+        }
+
+        var photoPaths = new List<string>();
+
+        foreach (var upload in uploads)
+        {
+            photoPaths.Add(await _files.SaveAsync(upload, ct));
         }
 
         var nextId = (await _db.Reports.MaxAsync(r => (int?)r.Id, ct) ?? 0) + 1;
@@ -74,7 +96,8 @@ public class ReportService : IReportService
             ReporterName = request.ReporterName.Trim(),
             ReporterPhone = request.ReporterPhone.Trim(),
             ReporterRelation = request.ReporterRelation?.Trim(),
-            PhotoPath = photoPath,
+            PhotoPath = photoPaths.FirstOrDefault(),
+            PhotoPathsJson = photoPaths.Count > 0 ? JsonSerializer.Serialize(photoPaths) : null,
             Status = ReportStatus.Pending,
             CreatedAt = DateTime.UtcNow
         };
@@ -249,6 +272,72 @@ public class ReportService : IReportService
             FoundReports = await _db.Reports.CountAsync(r => r.Type == ReportType.Found, ct),
             TotalMissing = await _db.Reports.CountAsync(r => r.Type == ReportType.Missing, ct)
         };
+    }
+
+    public async Task<TrackedReportDto> TrackAsync(string reportNumber, string phone, CancellationToken ct = default)
+    {
+        var number = (reportNumber ?? string.Empty).Trim().ToUpperInvariant().Replace(" ", string.Empty);
+        var wanted = NormalizePhone(phone);
+
+        if (number.Length == 0 || wanted.Length == 0)
+        {
+            throw AppException.BadRequest("اكتب رقم البلاغ ورقم الموبايل.");
+        }
+
+        var report = await _db.Reports.AsNoTracking()
+            .FirstOrDefaultAsync(r => r.ReportNumber == number, ct);
+
+        // The phone must be the one on the report: the report number alone proves nothing.
+        if (report is null || NormalizePhone(report.ReporterPhone) != wanted)
+        {
+            throw AppException.NotFound("لا يوجد بلاغ بهذا الرقم ورقم الموبايل. راجع البيانات وحاول مرة أخرى.");
+        }
+
+        var isPublic = report.Type == ReportType.Missing
+                       && report.Status is ReportStatus.Approved or ReportStatus.Matched or ReportStatus.Resolved;
+
+        return new TrackedReportDto
+        {
+            ReportNumber = report.ReportNumber,
+            Type = report.Type,
+            ChildName = report.ChildName,
+            Status = report.Status,
+            IncidentDate = report.IncidentDate,
+            CreatedAt = report.CreatedAt,
+            ReviewedAt = report.ReviewedAt,
+            ReviewNote = report.ReviewNote,
+            PublicId = isPublic ? _publicIds.Encode(report.Id) : null
+        };
+    }
+
+    /// <summary>
+    /// Digits only, with the country code turned into the local 0 form, so "+20 108 054 2359"
+    /// and "01080542359" are the same number.
+    /// </summary>
+    private static string NormalizePhone(string? phone)
+    {
+        if (string.IsNullOrWhiteSpace(phone))
+        {
+            return string.Empty;
+        }
+
+        var digits = new string(phone.Where(char.IsDigit).ToArray());
+
+        if (digits.StartsWith("0020", StringComparison.Ordinal))
+        {
+            digits = digits[4..];
+        }
+        else if (digits.StartsWith("20", StringComparison.Ordinal) && digits.Length >= 12)
+        {
+            digits = digits[2..];
+        }
+
+        if (digits.Length == 10 && digits.StartsWith('1'))
+        {
+            digits = "0" + digits;
+        }
+
+        return digits;
     }
 
     private async Task<Report> GetEntityAsync(int id, CancellationToken ct)

@@ -1173,3 +1173,67 @@ textarea.at-input {
   .at-closing { padding: var(--space-8) var(--space-4); }
   .at-closing h2 { font-size: 26px; line-height: 38px; }
 }
+
+/* ==========================================================================
+   Photo picker and thumbnails (report form and case gallery).
+   ========================================================================== */
+.at-file {
+  position: relative;
+  cursor: pointer;
+}
+
+.at-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.at-photo-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--cream-panel);
+  cursor: pointer;
+}
+
+.at-photo-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.at-photo-thumb.is-active {
+  border-color: var(--beige);
+  box-shadow: 0 0 0 2px var(--beige);
+}
+
+.at-photo-thumb__remove {
+  position: absolute;
+  top: 6px;
+  inset-inline-start: 6px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: rgba(11, 31, 58, 0.72);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.at-photo-thumb__remove:hover {
+  background: var(--error);
+}

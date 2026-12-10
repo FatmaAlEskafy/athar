@@ -154,7 +154,8 @@ Base URL `http://localhost:5225`. All responses are JSON. Enums travel as string
 | --- | --- | --- |
 | `POST` | `/api/auth/register` | Create a reporter account |
 | `POST` | `/api/auth/login` | Get a JWT |
-| `POST` | `/api/reports` | Submit a report (multipart form, optional `Photo`) |
+| `POST` | `/api/reports` | Submit a report (multipart form, up to three `Photos`) |
+| `POST` | `/api/reports/track` | Body `{ "reportNumber", "phone" }` — the reporter's own status. Rate limited |
 | `GET` | `/api/reports/public` | Approved **missing-child** reports only. Paged + search |
 | `GET` | `/api/reports/public/{id}` | One approved missing-child report |
 
@@ -175,7 +176,15 @@ Base URL `http://localhost:5225`. All responses are JSON. Enums travel as string
 | `GET` | `/api/auth/me` | The signed-in user |
 
 Photos are stored on disk under `backend/Athar.Api/wwwroot/uploads` and served from `/uploads/<file>`.
-Limits: 5 MB, JPG/PNG/WebP only.
+Limits: up to 3 photos per report, 5 MB each, JPG/PNG/WebP only. The report form shrinks photos in
+the browser before uploading, so a normal phone picture goes through without the reporter resizing it.
+
+`POST /api/reports/track` answers with that one report's own fields and nothing else: the phone has
+to be the one written on the report, and the endpoint allows 8 tries per address per 10 minutes.
+
+A public case page (`/missing/{publicId}`) carries Open Graph tags with the child's name, age,
+governorate and photo, so a link shared on WhatsApp or Facebook shows the case instead of the
+generic site card.
 
 ### Report statuses
 

@@ -71,6 +71,9 @@ namespace Athar.Api.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("PhotoPathsJson")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("ReportNumber")
                         .IsRequired()
                         .HasMaxLength(20)

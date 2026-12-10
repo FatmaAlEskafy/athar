@@ -55,7 +55,11 @@ public class CreateReportRequest : IValidatableObject
     [StringLength(60)]
     public string? ReporterRelation { get; set; }
 
+    /// <summary>The first photo. Kept for older clients; <see cref="Photos"/> is the current field.</summary>
     public IFormFile? Photo { get; set; }
+
+    /// <summary>Up to three photos of the child, in the order the reporter picked them.</summary>
+    public List<IFormFile>? Photos { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
@@ -71,6 +75,13 @@ public class CreateReportRequest : IValidatableObject
         if (Age is null && BirthYear is null)
         {
             yield return new ValidationResult("اكتب العمر أو سنة الميلاد.", new[] { nameof(Age) });
+        }
+
+        var photoCount = (Photo is null ? 0 : 1) + (Photos?.Count(file => file.Length > 0) ?? 0);
+
+        if (photoCount > 3)
+        {
+            yield return new ValidationResult("لحد 3 صور للبلاغ الواحد.", new[] { nameof(Photos) });
         }
     }
 }
@@ -91,6 +102,10 @@ public class ReportDto
     public string? Description { get; set; }
     public string? Clothing { get; set; }
     public string? PhotoUrl { get; set; }
+
+    /// <summary>Every photo of the child, first one first.</summary>
+    public List<string> PhotoUrls { get; set; } = new();
+
     public ReportStatus Status { get; set; }
     public string? ReviewNote { get; set; }
     public DateTime CreatedAt { get; set; }
@@ -119,6 +134,10 @@ public class PublicReportDto
     public DateTime IncidentDate { get; set; }
 
     public string? PhotoUrl { get; set; }
+
+    /// <summary>Every photo of the child, first one first.</summary>
+    public List<string> PhotoUrls { get; set; } = new();
+
     public ReportStatus Status { get; set; }
 }
 

@@ -9,7 +9,8 @@ import {
   PublicReportQuery,
   QueueQuery,
   ReportDto,
-  ReportStats
+  ReportStats,
+  TrackedReport
 } from '../models/report.models';
 
 @Injectable({ providedIn: 'root' })
@@ -20,6 +21,23 @@ export class ReportService {
   /** Turns the relative photo path the API returns into a full URL the browser can load. */
   photoUrl(report: { photoUrl?: string | null }): string | null {
     return report.photoUrl ? `${environment.apiOrigin}${report.photoUrl}` : null;
+  }
+
+  /** Every photo of a report as full URLs, first one first. */
+  photoUrls(report: { photoUrls?: string[] | null; photoUrl?: string | null }): string[] {
+    const paths =
+      report.photoUrls && report.photoUrls.length > 0
+        ? report.photoUrls
+        : report.photoUrl
+          ? [report.photoUrl]
+          : [];
+
+    return paths.map((path) => `${environment.apiOrigin}${path}`);
+  }
+
+  /** The reporter's own status page: the report number plus the phone on the report. */
+  track(reportNumber: string, phone: string): Observable<TrackedReport> {
+    return this.http.post<TrackedReport>(`${this.url}/track`, { reportNumber, phone });
   }
 
   getPublicReports(query: PublicReportQuery): Observable<PagedResult<PublicReportDto>> {

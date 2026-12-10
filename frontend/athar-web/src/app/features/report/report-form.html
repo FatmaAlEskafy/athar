@@ -37,8 +37,17 @@
           <li>في حالة الطوارئ اتصل بالشرطة على <a href="tel:122">122</a>.</li>
         </ul>
 
+        <div class="at-notice" style="margin-top: var(--space-5)">
+          <span aria-hidden="true">•</span>
+          <span>
+            احفظ رقم البلاغ ده. تقدر تتابع حالة البلاغ في أي وقت من صفحة
+            <a routerLink="/track">متابعة بلاغ</a> برقم البلاغ ورقم الموبايل اللي كتبته.
+          </span>
+        </div>
+
         <div class="at-row" style="margin-top: var(--space-6)">
-          <button class="at-btn at-btn--primary" type="button" (click)="startAnother()">تقديم بلاغ آخر</button>
+          <a class="at-btn at-btn--primary" routerLink="/track">متابعة البلاغ</a>
+          <button class="at-btn at-btn--outline" type="button" (click)="startAnother()">تقديم بلاغ آخر</button>
           <a class="at-btn at-btn--outline" routerLink="/missing">عرض البلاغات المعتمدة</a>
         </div>
       </div>
@@ -164,14 +173,59 @@
             <input class="at-input" type="text" formControlName="clothing" placeholder="مثال: قميص أزرق وبنطلون كحلي" />
           </label>
 
-          <label class="at-field">
-            <span class="at-label">صورة الطفل <span class="at-opt">(اختياري)</span></span>
-            <input class="at-input" type="file" accept="image/jpeg,image/png,image/webp" (change)="onPhoto($event)" />
-            <span class="at-help">JPG أو PNG أو WebP، بحد أقصى 5 ميجابايت.</span>
-            @if (photoName()) {
-              <span class="at-help">الملف المختار: {{ photoName() }}</span>
+          <div class="at-field">
+            <span class="at-label">صور الطفل <span class="at-opt">(اختياري، لحد 3 صور)</span></span>
+
+            <div class="at-row">
+              <label class="at-btn at-btn--outline at-file">
+                التقاط صورة
+                <input
+                  class="at-file-input"
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  [disabled]="!canAddPhotos()"
+                  (change)="onPickPhotos($event)" />
+              </label>
+
+              <label class="at-btn at-btn--outline at-file">
+                اختيار صور
+                <input
+                  class="at-file-input"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  multiple
+                  [disabled]="!canAddPhotos()"
+                  (change)="onPickPhotos($event)" />
+              </label>
+            </div>
+
+            <span class="at-help">
+              الصور بتتصغر تلقائيًا قبل الإرسال، فمش محتاج تصغرها بنفسك. JPG أو PNG أو WebP،
+              وبحد أقصى 5 ميجابايت للصورة الواحدة.
+            </span>
+
+            @if (preparing()) {
+              <span class="at-help">جارٍ تجهيز الصور…</span>
             }
-          </label>
+
+            @if (photos().length > 0) {
+              <div class="at-grid at-grid--3" style="margin-top: var(--space-3)">
+                @for (photo of photos(); track photo.preview; let i = $index) {
+                  <div class="at-photo-thumb">
+                    <img [src]="photo.preview" [alt]="'الصورة ' + (i + 1)" />
+                    <button
+                      type="button"
+                      class="at-photo-thumb__remove"
+                      [attr.aria-label]="'حذف الصورة ' + (i + 1)"
+                      (click)="removePhoto(i)">
+                      ✕
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+          </div>
 
           <h3 style="margin: var(--space-6) 0 var(--space-4)">بيانات التواصل معك</h3>
 
@@ -230,7 +284,7 @@
               <li>اكتب العمر أو سنة الميلاد، أحدهما يكفي.</li>
               <li>اذكر المحافظة والمنطقة بدقة.</li>
               <li>وصف الملابس يساعد على المطابقة.</li>
-              <li>الصورة اختيارية، وحدها الأقصى 5 ميجابايت.</li>
+              <li>الصور اختيارية، ولحد 3 صور، وبتتصغر تلقائيًا قبل الإرسال.</li>
             </ul>
           </div>
         </aside>

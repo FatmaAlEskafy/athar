@@ -17,6 +17,7 @@ export interface ReportDto {
   description?: string | null;
   clothing?: string | null;
   photoUrl?: string | null;
+  photoUrls?: string[];
   status: ReportStatus;
   reviewNote?: string | null;
   createdAt: string;
@@ -34,7 +35,21 @@ export interface PublicReportDto {
   governorate: string;
   incidentDate: string;
   photoUrl?: string | null;
+  photoUrls?: string[];
   status: ReportStatus;
+}
+
+/** The reporter's own view of one report, from the status lookup. */
+export interface TrackedReport {
+  reportNumber: string;
+  type: ReportType;
+  childName: string;
+  status: ReportStatus;
+  incidentDate: string;
+  createdAt: string;
+  reviewedAt?: string | null;
+  reviewNote?: string | null;
+  publicId?: string | null;
 }
 
 export interface PagedResult<T> {

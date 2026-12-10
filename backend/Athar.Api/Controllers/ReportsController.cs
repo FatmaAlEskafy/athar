@@ -1,8 +1,10 @@
 using System.Security.Claims;
+using Athar.Api.Common;
 using Athar.Api.DTOs;
 using Athar.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Athar.Api.Controllers;
 
@@ -41,10 +43,22 @@ public class ReportsController : ControllerBase
         return Ok(await _reports.GetPublicByIdAsync(publicId, ct));
     }
 
+    /// <summary>
+    /// The reporter's own status page: report number plus the phone used on the report.
+    /// Rate limited, because the phone is the only thing that makes the number hard to guess.
+    /// </summary>
+    [HttpPost("track")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.TrackLookup)]
+    public async Task<ActionResult<TrackedReportDto>> Track([FromBody] TrackReportRequest request, CancellationToken ct)
+    {
+        return Ok(await _reports.TrackAsync(request.ReportNumber, request.Phone, ct));
+    }
+
     /// <summary>Anyone can submit a report. It stays pending until the competent authority reviews it.</summary>
     [HttpPost]
     [AllowAnonymous]
-    [RequestSizeLimit(6 * 1024 * 1024)]
+    [RequestSizeLimit(20 * 1024 * 1024)]
     public async Task<ActionResult<ReportDto>> Create([FromForm] CreateReportRequest request, CancellationToken ct)
     {
         // A new report is pending, so it has no public page yet: no Location header.

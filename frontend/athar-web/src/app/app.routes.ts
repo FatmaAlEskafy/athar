@@ -33,6 +33,11 @@ export const routes: Routes = [
     title: 'أبلغ الآن · أثر'
   },
   {
+    path: 'track',
+    loadComponent: () => import('./features/track/track').then((m) => m.Track),
+    title: 'متابعة بلاغ · أثر'
+  },
+  {
     path: 'contact',
     loadComponent: () => import('./features/contact/contact').then((m) => m.Contact),
     title: 'تواصل معنا · أثر'

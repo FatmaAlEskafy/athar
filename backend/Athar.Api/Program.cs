@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using Athar.Api.Common;
 using Athar.Api.Data;
 using Athar.Api.DTOs;
@@ -8,7 +9,9 @@ using Athar.Api.Models;
 using Athar.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
@@ -172,6 +175,38 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
 });
 
 // ---------------------------------------------------------------------------
+// Rate limits
+// The public status lookup takes a report number and a phone, so without a limit it is an
+// oracle for grinding phone numbers. Eight tries per address per ten minutes is plenty for a
+// person who mistyped their number once.
+// ---------------------------------------------------------------------------
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy(RateLimitPolicies.TrackLookup, context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 8,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0
+            }));
+
+    options.OnRejected = async (context, ct) =>
+    {
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        await context.HttpContext.Response.WriteAsJsonAsync(new ApiError
+        {
+            Status = StatusCodes.Status429TooManyRequests,
+            Message = "محاولات كثيرة في وقت قصير. حاول بعد شوية.",
+            TraceId = context.HttpContext.TraceIdentifier
+        }, ct);
+    };
+});
+
+// ---------------------------------------------------------------------------
 // Swagger
 // ---------------------------------------------------------------------------
 builder.Services.AddEndpointsApiExplorer();
@@ -204,6 +239,13 @@ var app = builder.Build();
 // ---------------------------------------------------------------------------
 // Pipeline
 // ---------------------------------------------------------------------------
+// The site runs behind the host's reverse proxy, so the scheme and client address arrive in
+// headers. Link previews and the rate limit both need them.
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+});
+
 app.UseMiddleware<ErrorHandlingMiddleware>();
 
 app.UseSwagger();
@@ -223,6 +265,7 @@ app.UseStaticFiles(new StaticFileOptions
 });
 
 app.UseCors(CorsPolicies.AngularDev);
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -258,8 +301,30 @@ app.MapFallback(async context =>
         return;
     }
 
+    var html = await File.ReadAllTextAsync(indexFile);
+
+    // A public case page gets its own link preview: WhatsApp and the other previews read the
+    // meta tags of the HTML they fetch, and they never run the Angular app.
+    var segments = context.Request.Path.Value?.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries)
+                   ?? Array.Empty<string>();
+
+    if (segments.Length == 2 && segments[0].Equals("missing", StringComparison.OrdinalIgnoreCase))
+    {
+        var preview = await SharePreview.TryBuildAsync(
+            context.Request,
+            segments[1],
+            context.RequestServices.GetRequiredService<AppDbContext>(),
+            context.RequestServices.GetRequiredService<IPublicIdCodec>());
+
+        if (preview is not null)
+        {
+            html = SharePreview.Inject(html, preview);
+        }
+    }
+
     context.Response.ContentType = "text/html; charset=utf-8";
-    await context.Response.SendFileAsync(indexFile);
+    context.Response.Headers.CacheControl = "no-cache";
+    await context.Response.WriteAsync(html, Encoding.UTF8);
 });
 
 app.Logger.LogInformation("Environment: {Environment}", app.Environment.EnvironmentName);

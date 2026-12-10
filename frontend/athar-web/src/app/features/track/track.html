@@ -1,0 +1,117 @@
+<section class="at-hero">
+  <div class="at-container at-hero__in">
+    <nav class="at-crumb" aria-label="مسار التنقل">
+      <a routerLink="/">الرئيسية</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">متابعة بلاغ</span>
+    </nav>
+    <h1>متابعة بلاغ</h1>
+    <p>اكتب رقم البلاغ اللي وصلك بعد الإرسال، ورقم الموبايل اللي كتبته في البلاغ، وتشوف حالته.</p>
+    <span class="at-hero__mark" aria-hidden="true">أ</span>
+  </div>
+</section>
+
+<section class="at-section">
+  <div class="at-container">
+    <div class="at-grid at-grid--2" style="align-items: start">
+      <form class="at-card at-card--pad-lg" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <h2 style="margin-bottom: var(--space-2)">بيانات البلاغ</h2>
+        <p class="at-small at-muted" style="margin-bottom: var(--space-6)">
+          رقم الموبايل لازم يكون نفس الرقم اللي كتبته وقت الإرسال.
+        </p>
+
+        <label class="at-field">
+          <span class="at-label">رقم البلاغ <span class="at-req" aria-hidden="true">*</span></span>
+          <input
+            class="at-input at-input--ltr"
+            type="text"
+            formControlName="reportNumber"
+            placeholder="ATH-26-1001"
+            dir="ltr"
+            aria-required="true" />
+        </label>
+
+        <label class="at-field">
+          <span class="at-label">رقم الموبايل <span class="at-req" aria-hidden="true">*</span></span>
+          <input
+            class="at-input at-input--ltr"
+            type="tel"
+            formControlName="phone"
+            placeholder="01xxxxxxxxx"
+            aria-required="true" />
+        </label>
+
+        @if (error()) {
+          <div class="at-notice at-notice--error" role="alert" style="margin-bottom: var(--space-4)">
+            {{ error() }}
+          </div>
+        }
+
+        <button class="at-btn at-btn--primary at-btn--lg" type="submit" [disabled]="loading()">
+          {{ loading() ? 'جارٍ البحث…' : 'اعرض حالة البلاغ' }}
+        </button>
+      </form>
+
+      <div class="at-stack">
+        @if (result(); as report) {
+          <div class="at-card">
+            <div class="at-spread" style="margin-bottom: var(--space-4)">
+              <span class="at-badge" [class]="'at-badge ' + badgeClass(report.status)">
+                {{ statusLabels[report.status] }}
+              </span>
+              <span class="at-badge at-badge--closed">{{ typeLabels[report.type] }}</span>
+            </div>
+
+            <h3 style="margin-bottom: var(--space-2)">{{ report.childName }}</h3>
+            <p class="at-muted" style="margin-bottom: var(--space-4)">{{ statusMessage(report.status) }}</p>
+
+            @if (report.status === 'Rejected' && report.reviewNote) {
+              <div class="at-notice at-notice--error" style="margin-bottom: var(--space-4)">
+                <span aria-hidden="true">•</span>
+                <span>سبب الرفض: {{ report.reviewNote }}</span>
+              </div>
+            }
+
+            <dl class="at-dl">
+              <div>
+                <dt>رقم البلاغ</dt>
+                <dd dir="ltr">{{ report.reportNumber }}</dd>
+              </div>
+              <div>
+                <dt>تاريخ الواقعة</dt>
+                <dd>{{ report.incidentDate | date: 'd MMMM y' }}</dd>
+              </div>
+              <div>
+                <dt>تاريخ الإرسال</dt>
+                <dd>{{ report.createdAt | date: 'd MMMM y' }}</dd>
+              </div>
+              @if (report.reviewedAt) {
+                <div>
+                  <dt>تاريخ المراجعة</dt>
+                  <dd>{{ report.reviewedAt | date: 'd MMMM y' }}</dd>
+                </div>
+              }
+            </dl>
+
+            @if (report.publicId) {
+              <div class="at-row" style="margin-top: var(--space-5)">
+                <a class="at-btn at-btn--outline" [routerLink]="['/missing', report.publicId]">
+                  عرض صفحة البلاغ
+                </a>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="at-card">
+            <h3 style="margin-bottom: var(--space-2)">مش لاقي رقم البلاغ؟</h3>
+            <p class="at-small at-muted">
+              رقم البلاغ بيظهر على الشاشة بعد إرسال البلاغ، وبيكون بالشكل
+              <span dir="ltr">ATH-26-1234</span>. لو ضاع منك، اتصل بالجهة المختصة أو اتصل بالشرطة على
+              <a href="tel:122">122</a> في حالة الطوارئ.
+            </p>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>

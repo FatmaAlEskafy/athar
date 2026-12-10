@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { GOVERNORATES } from '../../core/constants';
+import { compressImage } from '../../core/utils/compress-image';
 import { ReportDto, ReportType } from '../../core/models/report.models';
 import { ReportService } from '../../core/services/report.service';
 
@@ -20,9 +21,10 @@ export class ReportForm {
   protected readonly saving = signal(false);
   protected readonly errorSummary = signal<string | null>(null);
   protected readonly created = signal<ReportDto | null>(null);
-  protected readonly photoName = signal<string | null>(null);
+  protected readonly photos = signal<PickedPhoto[]>([]);
+  protected readonly preparing = signal(false);
 
-  private photoFile: File | null = null;
+  protected readonly maxPhotos = 3;
 
   protected readonly form = this.builder.group(
     {
@@ -66,20 +68,54 @@ export class ReportForm {
     this.type.set(value);
   }
 
-  protected onPhoto(event: Event): void {
+  /** Takes the picked files (camera or gallery), shrinks them, and keeps up to three. */
+  protected async onPickPhotos(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
-    const file = input.files && input.files.length > 0 ? input.files[0] : null;
+    const picked = Array.from(input.files ?? []);
+    input.value = '';
 
-    if (file && file.size > 5 * 1024 * 1024) {
-      this.photoFile = null;
-      this.photoName.set(null);
-      input.value = '';
-      this.errorSummary.set('حجم الصورة لازم يكون 5 ميجابايت أو أقل.');
+    if (picked.length === 0) {
       return;
     }
 
-    this.photoFile = file;
-    this.photoName.set(file ? file.name : null);
+    const room = this.maxPhotos - this.photos().length;
+
+    if (room <= 0) {
+      this.errorSummary.set('لحد 3 صور للبلاغ الواحد.');
+      return;
+    }
+
+    const chosen = picked.slice(0, room);
+    this.errorSummary.set(
+      chosen.length < picked.length ? 'لحد 3 صور للبلاغ الواحد، واخدنا أول 3.' : null
+    );
+    this.preparing.set(true);
+
+    const added: PickedPhoto[] = [];
+
+    for (const file of chosen) {
+      const prepared = await compressImage(file);
+
+      if (prepared.size > 5 * 1024 * 1024) {
+        this.errorSummary.set(`الصورة ${file.name} أكبر من 5 ميجابايت حتى بعد الضغط.`);
+        continue;
+      }
+
+      added.push({
+        file: prepared,
+        preview: URL.createObjectURL(prepared),
+        name: prepared.name
+      });
+    }
+
+    this.photos.set([...this.photos(), ...added]);
+    this.preparing.set(false);
+  }
+
+  protected removePhoto(index: number): void {
+    const current = this.photos();
+    URL.revokeObjectURL(current[index].preview);
+    this.photos.set(current.filter((_, position) => position !== index));
   }
 
   protected showError(field: string): boolean {
@@ -118,7 +154,7 @@ export class ReportForm {
     data.append('ReporterName', value.reporterName ?? '');
     data.append('ReporterPhone', value.reporterPhone ?? '');
     if (value.reporterRelation) data.append('ReporterRelation', value.reporterRelation);
-    if (this.photoFile) data.append('Photo', this.photoFile);
+    for (const photo of this.photos()) data.append('Photos', photo.file);
 
     this.saving.set(true);
 
@@ -128,19 +164,33 @@ export class ReportForm {
         this.saving.set(false);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       },
-      error: () => {
+      error: (response) => {
         this.saving.set(false);
-        this.errorSummary.set('تعذر إرسال البلاغ. تحقق من البيانات وحاول مرة أخرى.');
+
+        // Show the server's own reason when it has one (a field message or a plain message),
+        // instead of a generic line the reporter cannot act on.
+        const body = response?.error;
+        const fieldError = body?.errors
+          ? (Object.values(body.errors as Record<string, string[]>)[0]?.[0] ?? null)
+          : null;
+
+        this.errorSummary.set(
+          fieldError ?? body?.message ?? 'تعذر إرسال البلاغ. تحقق من البيانات وحاول مرة أخرى.'
+        );
       }
     });
+  }
+
+  protected canAddPhotos(): boolean {
+    return this.photos().length < this.maxPhotos && !this.preparing();
   }
 
   protected startAnother(): void {
     this.created.set(null);
     this.submitted.set(false);
     this.errorSummary.set(null);
-    this.photoFile = null;
-    this.photoName.set(null);
+    this.photos().forEach((photo) => URL.revokeObjectURL(photo.preview));
+    this.photos.set([]);
     this.form.reset({
       childName: '',
       age: null,
@@ -158,4 +208,10 @@ export class ReportForm {
     });
     this.type.set('Missing');
   }
+}
+
+interface PickedPhoto {
+  file: File;
+  preview: string;
+  name: string;
 }

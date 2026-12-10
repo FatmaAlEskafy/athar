@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Athar.Api.DTOs;
 using Athar.Api.Models;
 
@@ -23,9 +24,8 @@ public static class ReportMapper
             IncidentTime = report.IncidentTime,
             Description = report.Description,
             Clothing = report.Clothing,
-            PhotoUrl = string.IsNullOrWhiteSpace(report.PhotoPath)
-                ? null
-                : "/" + report.PhotoPath.Replace('\\', '/'),
+            PhotoUrls = PhotoUrls(report),
+            PhotoUrl = PhotoUrls(report).FirstOrDefault(),
             Status = report.Status,
             ReviewNote = report.ReviewNote,
             CreatedAt = report.CreatedAt,
@@ -55,15 +55,45 @@ public static class ReportMapper
             Age = report.Age ?? (report.BirthYear is int year ? Math.Max(0, DateTime.UtcNow.Year - year) : null),
             Governorate = report.Governorate,
             IncidentDate = report.IncidentDate,
-            PhotoUrl = PhotoUrl(report),
+            PhotoUrls = PhotoUrls(report),
+            PhotoUrl = PhotoUrls(report).FirstOrDefault(),
             Status = report.Status
         };
     }
 
-    private static string? PhotoUrl(Report report)
+    /// <summary>
+    /// Every stored photo as a path the browser can request. Rows written before PhotoPathsJson
+    /// existed have only PhotoPath, so that one is used when the list is empty.
+    /// </summary>
+    public static List<string> PhotoUrls(Report report)
     {
-        return string.IsNullOrWhiteSpace(report.PhotoPath)
-            ? null
-            : "/" + report.PhotoPath.Replace('\\', '/');
+        return PhotoPaths(report)
+            .Select(path => "/" + path.Replace('\\', '/'))
+            .ToList();
+    }
+
+    /// <summary>The stored relative paths, without the leading slash, first photo first.</summary>
+    public static List<string> PhotoPaths(Report report)
+    {
+        var paths = new List<string>();
+
+        if (!string.IsNullOrWhiteSpace(report.PhotoPathsJson))
+        {
+            try
+            {
+                paths.AddRange(JsonSerializer.Deserialize<List<string>>(report.PhotoPathsJson) ?? new List<string>());
+            }
+            catch (JsonException)
+            {
+                // A corrupt list must not break the report: fall back to PhotoPath below.
+            }
+        }
+
+        if (paths.Count == 0 && !string.IsNullOrWhiteSpace(report.PhotoPath))
+        {
+            paths.Add(report.PhotoPath);
+        }
+
+        return paths;
     }
 }
