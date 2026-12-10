@@ -66,6 +66,15 @@
               <p class="at-muted">{{ item.reviewNote }}</p>
             }
 
+            @if (item.duplicateOfReportId) {
+              <h3 style="margin: var(--space-6) 0 var(--space-2)">بلاغ مكرر محتمل</h3>
+              <p class="at-muted">
+                هذا البلاغ مشابه للبلاغ
+                <a [routerLink]="['/authority', item.duplicateOfReportId]" dir="ltr">{{ item.duplicateOfReportNumber }}</a>
+                بنسبة تشابه <span dir="ltr">{{ item.duplicateScore }}%</span>. يُرجى مراجعة البلاغين قبل الاعتماد.
+              </p>
+            }
+
             @if (item.matchedReportId) {
               <h3 style="margin: var(--space-6) 0 var(--space-2)">مطابقة مؤكدة</h3>
               <p class="at-muted">

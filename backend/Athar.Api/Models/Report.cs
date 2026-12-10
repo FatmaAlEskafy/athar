@@ -61,6 +61,15 @@ public class Report
 
     public DateTime? MatchedAt { get; set; }
 
+    /// <summary>
+    /// The report this one probably repeats, filled when the same case looks like it was
+    /// submitted twice. The authority decides what to do with it; nothing is merged automatically.
+    /// </summary>
+    public int? DuplicateOfReportId { get; set; }
+
+    /// <summary>How alike the two were, 0 to 100, at the moment this report was submitted.</summary>
+    public int? DuplicateScore { get; set; }
+
     public string? ReviewNote { get; set; }
 
     public DateTime? ReviewedAt { get; set; }

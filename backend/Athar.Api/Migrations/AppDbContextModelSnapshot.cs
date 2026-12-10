@@ -50,6 +50,12 @@ namespace Athar.Api.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("DuplicateOfReportId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("DuplicateScore")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Gender")
                         .IsRequired()
                         .HasMaxLength(20)

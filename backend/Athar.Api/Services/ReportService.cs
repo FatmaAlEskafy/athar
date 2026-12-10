@@ -108,6 +108,16 @@ public class ReportService : IReportService
             CreatedAt = DateTime.UtcNow
         };
 
+        // The same case submitted twice is common: a relative submits it again, or the reporter
+        // forgets they already did. Flag it for the authority; never merge on our own.
+        var duplicate = await _matching.FindLikelyDuplicateAsync(report, ct);
+
+        if (duplicate is not null)
+        {
+            report.DuplicateOfReportId = duplicate.Report.Id;
+            report.DuplicateScore = duplicate.Score;
+        }
+
         _db.Reports.Add(report);
         AddEvent(report, ReportEventType.Created, null, report.ReporterName, null);
         await _db.SaveChangesAsync(ct);
@@ -416,6 +426,14 @@ public class ReportService : IReportService
         {
             dto.MatchedReportNumber = await _db.Reports.AsNoTracking()
                 .Where(r => r.Id == matchedId)
+                .Select(r => r.ReportNumber)
+                .FirstOrDefaultAsync(ct);
+        }
+
+        if (report.DuplicateOfReportId is int duplicateId)
+        {
+            dto.DuplicateOfReportNumber = await _db.Reports.AsNoTracking()
+                .Where(r => r.Id == duplicateId)
                 .Select(r => r.ReportNumber)
                 .FirstOrDefaultAsync(ct);
         }

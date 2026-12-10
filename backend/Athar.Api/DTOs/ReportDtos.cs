@@ -114,6 +114,11 @@ public class ReportDto
     public string? MatchedReportNumber { get; set; }
     public DateTime? MatchedAt { get; set; }
 
+    /// <summary>A report that looks like the same case submitted twice, if any.</summary>
+    public int? DuplicateOfReportId { get; set; }
+    public string? DuplicateOfReportNumber { get; set; }
+    public int? DuplicateScore { get; set; }
+
     public DateTime CreatedAt { get; set; }
     public DateTime? ReviewedAt { get; set; }
 

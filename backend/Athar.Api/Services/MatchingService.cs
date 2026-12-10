@@ -10,6 +10,12 @@ public interface IMatchingService
 {
     /// <summary>Ranks the reports of the opposite type that look like this one.</summary>
     Task<List<MatchCandidateDto>> FindCandidatesAsync(Report report, CancellationToken ct = default);
+
+    /// <summary>
+    /// The report that looks most like this one among reports of the same type, when the score
+    /// is high enough that it is probably the same case submitted twice.
+    /// </summary>
+    Task<MatchCandidateDto?> FindLikelyDuplicateAsync(Report report, CancellationToken ct = default);
 }
 
 /// <summary>
@@ -24,6 +30,12 @@ public class MatchingService : IMatchingService
     private const int AreaWeight = 12;
     private const int DateWeight = 20;
     private const int TextWeight = 15;
+
+    /// <summary>
+    /// Same-type reports score high by nature (same governorate and area alone is 30 points),
+    /// so the duplicate flag waits for most of the signals to line up.
+    /// </summary>
+    public const int DuplicateThreshold = 70;
 
     private static readonly HashSet<string> StopWords = new(StringComparer.Ordinal)
     {
@@ -59,6 +71,24 @@ public class MatchingService : IMatchingService
             .OrderByDescending(result => result.Score)
             .Take(10)
             .ToList();
+    }
+
+    public async Task<MatchCandidateDto?> FindLikelyDuplicateAsync(Report report, CancellationToken ct = default)
+    {
+        var sameType = await _db.Reports
+            .AsNoTracking()
+            .Where(r => r.Id != report.Id
+                        && r.Type == report.Type
+                        && r.Status != ReportStatus.Rejected)
+            .ToListAsync(ct);
+
+        var best = sameType
+            .Select(candidate => Score(report, candidate))
+            .Where(result => result.Score >= DuplicateThreshold)
+            .OrderByDescending(result => result.Score)
+            .FirstOrDefault();
+
+        return best;
     }
 
     private static MatchCandidateDto Score(Report subject, Report candidate)

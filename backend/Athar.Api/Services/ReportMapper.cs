@@ -30,6 +30,8 @@ public static class ReportMapper
             ReviewNote = report.ReviewNote,
             MatchedReportId = report.MatchedReportId,
             MatchedAt = report.MatchedAt,
+            DuplicateOfReportId = report.DuplicateOfReportId,
+            DuplicateScore = report.DuplicateScore,
             CreatedAt = report.CreatedAt,
             ReviewedAt = report.ReviewedAt
         };

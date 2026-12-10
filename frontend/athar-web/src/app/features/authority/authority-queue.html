@@ -96,7 +96,12 @@
               <tr>
                 <td dir="ltr" style="font-variant-numeric: tabular-nums">{{ item.reportNumber }}</td>
                 <td>{{ typeLabels[item.type] }}</td>
-                <td>{{ item.childName }}</td>
+                <td>
+                  {{ item.childName }}
+                  @if (item.duplicateOfReportId) {
+                    <span class="at-badge at-badge--review" style="margin-inline-start: var(--space-2)">مكرر محتمل</span>
+                  }
+                </td>
                 <td>{{ item.governorate }}</td>
                 <td><span class="at-badge" [class]="'at-badge ' + badgeClass(item.status)">{{ statusLabels[item.status] }}</span></td>
                 <td>{{ item.createdAt | date: 'd MMM y' }}</td>

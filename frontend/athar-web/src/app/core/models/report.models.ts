@@ -23,6 +23,9 @@ export interface ReportDto {
   matchedReportId?: number | null;
   matchedReportNumber?: string | null;
   matchedAt?: string | null;
+  duplicateOfReportId?: number | null;
+  duplicateOfReportNumber?: string | null;
+  duplicateScore?: number | null;
   createdAt: string;
   reviewedAt?: string | null;
   reporterName?: string | null;
