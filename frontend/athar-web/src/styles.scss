@@ -1237,3 +1237,36 @@ textarea.at-input {
 .at-photo-thumb__remove:hover {
   background: var(--error);
 }
+
+/* ==========================================================================
+   Case history timeline (authority case page).
+   ========================================================================== */
+.at-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.at-timeline__item {
+  position: relative;
+  padding-inline-start: var(--space-6);
+  padding-bottom: var(--space-2);
+  border-inline-start: 2px solid var(--card-line);
+}
+
+.at-timeline__item::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -6px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--beige);
+}
+
+.at-timeline__item:last-child {
+  padding-bottom: 0;
+}

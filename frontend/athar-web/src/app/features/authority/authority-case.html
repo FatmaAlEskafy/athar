@@ -108,6 +108,36 @@
 
             <p class="at-small at-muted" style="margin-top: var(--space-3)">{{ actionHint() }}</p>
           </div>
+
+          <div class="at-card">
+            <div class="at-spread" style="margin-bottom: var(--space-4)">
+              <h3>سجل الحالة</h3>
+              <span class="at-small">{{ events().length }} حركة</span>
+            </div>
+
+            @if (events().length === 0) {
+              <div class="at-empty">لا يوجد سجل لهذا البلاغ بعد.</div>
+            } @else {
+              <ol class="at-timeline">
+                @for (event of events(); track event.createdAt + event.type + event.note) {
+                  <li class="at-timeline__item">
+                    <div class="at-spread" style="gap: var(--space-3)">
+                      <span class="at-badge" [class]="'at-badge ' + eventBadge(event.type)">
+                        {{ eventLabels[event.type] }}
+                      </span>
+                      <span class="at-small at-muted">{{ event.createdAt | date: 'd MMMM y · h:mm a' }}</span>
+                    </div>
+                    @if (event.actorName) {
+                      <p class="at-small" style="margin-top: var(--space-2)">{{ event.actorName }}</p>
+                    }
+                    @if (event.note) {
+                      <p class="at-muted" style="margin-top: var(--space-1)">{{ event.note }}</p>
+                    }
+                  </li>
+                }
+              </ol>
+            }
+          </div>
         </div>
 
         <div class="at-stack">

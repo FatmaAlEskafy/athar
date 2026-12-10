@@ -19,6 +19,7 @@ public interface IReportService
     Task<ReportDto> ResolveAsync(int id, int userId, ReviewRequest request, CancellationToken ct = default);
     Task<ReportDto> ReopenAsync(int id, int userId, ReviewRequest request, CancellationToken ct = default);
     Task<ReportDto> ConfirmMatchAsync(int id, int candidateId, int userId, string? note, CancellationToken ct = default);
+    Task<List<ReportEventDto>> GetEventsAsync(int id, CancellationToken ct = default);
     Task<List<MatchCandidateDto>> GetMatchesAsync(int id, CancellationToken ct = default);
     Task<ReportStatsDto> GetStatsAsync(CancellationToken ct = default);
     Task<TrackedReportDto> TrackAsync(string reportNumber, string phone, CancellationToken ct = default);
@@ -108,6 +109,7 @@ public class ReportService : IReportService
         };
 
         _db.Reports.Add(report);
+        AddEvent(report, ReportEventType.Created, null, report.ReporterName, null);
         await _db.SaveChangesAsync(ct);
 
         return ReportMapper.ToDto(report, includeReporter: true);
@@ -209,6 +211,8 @@ public class ReportService : IReportService
         report.ReviewedByUserId = userId;
         report.UpdatedAt = DateTime.UtcNow;
 
+        AddEvent(report, ReportEventType.Approved, userId, await ActorNameAsync(userId, ct), request.Note);
+
         await _db.SaveChangesAsync(ct);
 
         return ReportMapper.ToDto(report, includeReporter: true);
@@ -234,6 +238,8 @@ public class ReportService : IReportService
         report.ReviewedByUserId = userId;
         report.UpdatedAt = DateTime.UtcNow;
 
+        AddEvent(report, ReportEventType.Rejected, userId, await ActorNameAsync(userId, ct), request.Note);
+
         await _db.SaveChangesAsync(ct);
 
         return ReportMapper.ToDto(report, includeReporter: true);
@@ -253,6 +259,8 @@ public class ReportService : IReportService
         report.ReviewedAt = DateTime.UtcNow;
         report.ReviewedByUserId = userId;
         report.UpdatedAt = DateTime.UtcNow;
+
+        AddEvent(report, ReportEventType.Resolved, userId, await ActorNameAsync(userId, ct), request.Note);
 
         await _db.SaveChangesAsync(ct);
 
@@ -282,6 +290,8 @@ public class ReportService : IReportService
         report.ReviewedAt = null;
         report.ReviewedByUserId = null;
         report.UpdatedAt = DateTime.UtcNow;
+
+        AddEvent(report, ReportEventType.Reopened, userId, await ActorNameAsync(userId, ct), request.Note);
 
         await _db.SaveChangesAsync(ct);
 
@@ -332,9 +342,69 @@ public class ReportService : IReportService
         candidate.MatchedAt = now;
         candidate.UpdatedAt = now;
 
+        var actor = await ActorNameAsync(userId, ct);
+        var reason = string.IsNullOrWhiteSpace(trimmed) ? null : $"{trimmed} — ";
+
+        AddEvent(report, ReportEventType.Matched, userId, actor, $"{reason}تمت المطابقة مع البلاغ {candidate.ReportNumber}");
+        AddEvent(candidate, ReportEventType.Matched, userId, actor, $"{reason}تمت المطابقة مع البلاغ {report.ReportNumber}");
+
         await _db.SaveChangesAsync(ct);
 
         return await ToDtoWithMatchAsync(report, ct);
+    }
+
+    public async Task<List<ReportEventDto>> GetEventsAsync(int id, CancellationToken ct = default)
+    {
+        var exists = await _db.Reports.AnyAsync(r => r.Id == id, ct);
+
+        if (!exists)
+        {
+            throw AppException.NotFound("البلاغ غير موجود.");
+        }
+
+        var events = await _db.ReportEvents.AsNoTracking()
+            .Where(e => e.ReportId == id)
+            .OrderBy(e => e.CreatedAt)
+            .ThenBy(e => e.Id)
+            .ToListAsync(ct);
+
+        return events
+            .Select(e => new ReportEventDto
+            {
+                Type = e.Type,
+                Note = e.Note,
+                ActorName = e.ActorName,
+
+                // Stored as UTC. Marking it keeps the JSON with a Z, so the browser shows the
+                // reader's own time instead of two hours behind for anyone in Egypt.
+                CreatedAt = DateTime.SpecifyKind(e.CreatedAt, DateTimeKind.Utc)
+            })
+            .ToList();
+    }
+
+    /// <summary>One line in the report's history. The caller saves it with the change it describes.</summary>
+    private void AddEvent(Report report, ReportEventType type, int? actorUserId, string? actorName, string? note)
+    {
+        _db.ReportEvents.Add(new ReportEvent
+        {
+            Report = report,
+            ReportId = report.Id,
+            Type = type,
+            ActorUserId = actorUserId,
+            ActorName = actorName,
+            Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim(),
+            CreatedAt = DateTime.UtcNow
+        });
+    }
+
+    private async Task<string?> ActorNameAsync(int? userId, CancellationToken ct)
+    {
+        return userId is null
+            ? null
+            : await _db.Users.AsNoTracking()
+                .Where(u => u.Id == userId)
+                .Select(u => u.FullName)
+                .FirstOrDefaultAsync(ct);
     }
 
     /// <summary>The case as the authority sees it, with the number of the matched report.</summary>

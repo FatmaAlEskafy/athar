@@ -3,7 +3,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { GENDER_LABELS, STATUS_LABELS, TYPE_LABELS } from '../../core/constants';
-import { MatchCandidate, ReportDto } from '../../core/models/report.models';
+import { MatchCandidate, ReportDto, ReportEvent, ReportEventType } from '../../core/models/report.models';
 import { ReportService } from '../../core/services/report.service';
 
 @Component({
@@ -18,6 +18,7 @@ export class AuthorityCase implements OnInit {
   protected readonly id = Number(this.route.snapshot.paramMap.get('id'));
   protected readonly report = signal<ReportDto | null>(null);
   protected readonly matches = signal<MatchCandidate[]>([]);
+  protected readonly events = signal<ReportEvent[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly note = signal('');
@@ -39,6 +40,15 @@ export class AuthorityCase implements OnInit {
     return !!status && status !== 'Pending';
   });
 
+  protected readonly eventLabels: Record<ReportEventType, string> = {
+    Created: 'أُنشئ البلاغ',
+    Approved: 'اعتماد',
+    Rejected: 'رفض',
+    Resolved: 'إغلاق الحالة',
+    Reopened: 'إعادة فتح',
+    Matched: 'تأكيد مطابقة'
+  };
+
   protected readonly genderLabels = GENDER_LABELS;
   protected readonly statusLabels = STATUS_LABELS;
   protected readonly typeLabels = TYPE_LABELS;
@@ -56,12 +66,34 @@ export class AuthorityCase implements OnInit {
         this.report.set(response);
         this.loading.set(false);
         this.loadMatches();
+        this.loadEvents();
       },
       error: () => {
         this.error.set('البلاغ غير موجود.');
         this.loading.set(false);
       }
     });
+  }
+
+  protected loadEvents(): void {
+    this.reports.getEvents(this.id).subscribe({
+      next: (events) => this.events.set(events),
+      error: () => this.events.set([])
+    });
+  }
+
+  protected eventBadge(type: ReportEventType): string {
+    switch (type) {
+      case 'Approved':
+        return 'at-badge--approved';
+      case 'Rejected':
+        return 'at-badge--error';
+      case 'Resolved':
+      case 'Matched':
+        return 'at-badge--found';
+      default:
+        return 'at-badge--closed';
+    }
   }
 
   protected loadMatches(): void {
@@ -140,6 +172,7 @@ export class AuthorityCase implements OnInit {
         this.busy.set(false);
         this.actionDone.set(doneMessage);
         this.loadMatches();
+        this.loadEvents();
       },
       error: (failure: { error?: { message?: string } }) => {
         this.busy.set(false);

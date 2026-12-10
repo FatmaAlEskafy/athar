@@ -147,6 +147,15 @@ public class PublicReportDto
     public ReportStatus Status { get; set; }
 }
 
+/// <summary>One line of a report's history, as the case page shows it.</summary>
+public class ReportEventDto
+{
+    public ReportEventType Type { get; set; }
+    public string? Note { get; set; }
+    public string? ActorName { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
 /// <summary>Which suggested case the authority is confirming as the same child.</summary>
 public class ConfirmMatchRequest
 {

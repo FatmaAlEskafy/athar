@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   MatchCandidate,
+  ReportEvent,
   PagedResult,
   PublicReportDto,
   PublicReportQuery,
@@ -96,6 +97,10 @@ export class ReportService {
 
   resolve(id: number, note: string | null): Observable<ReportDto> {
     return this.http.post<ReportDto>(`${this.url}/${id}/resolve`, { note });
+  }
+
+  getEvents(id: number): Observable<ReportEvent[]> {
+    return this.http.get<ReportEvent[]>(`${this.url}/${id}/events`);
   }
 
   /** Confirms one suggested case as the same child: both reports become Matched and link. */

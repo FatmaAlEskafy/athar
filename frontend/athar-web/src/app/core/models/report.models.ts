@@ -42,6 +42,16 @@ export interface PublicReportDto {
   status: ReportStatus;
 }
 
+export type ReportEventType = 'Created' | 'Approved' | 'Rejected' | 'Resolved' | 'Reopened' | 'Matched';
+
+/** One line of a report's history, as the authority case page shows it. */
+export interface ReportEvent {
+  type: ReportEventType;
+  note?: string | null;
+  actorName?: string | null;
+  createdAt: string;
+}
+
 /** The reporter's own view of one report, from the status lookup. */
 export interface TrackedReport {
   reportNumber: string;

@@ -128,6 +128,14 @@ public class ReportsController : ControllerBase
         return Ok(await _reports.ConfirmMatchAsync(id, request.CandidateId, CurrentUserId, request.Note, ct));
     }
 
+    /// <summary>The report's history: who did what, when, and with which note.</summary>
+    [HttpGet("{id:int}/events")]
+    [Authorize(Roles = AuthorityRoles)]
+    public async Task<ActionResult<List<ReportEventDto>>> GetEvents(int id, CancellationToken ct)
+    {
+        return Ok(await _reports.GetEventsAsync(id, ct));
+    }
+
     /// <summary>Ranked candidate matches for this report, highest score first.</summary>
     [HttpGet("{id:int}/matches")]
     [Authorize(Roles = AuthorityRoles)]

@@ -170,6 +170,7 @@ Base URL `http://localhost:5225`. All responses are JSON. Enums travel as string
 | `GET` | `/api/reports/{id}` | One report, including reporter contact details |
 | `GET` | `/api/reports/stats` | Counts per status |
 | `GET` | `/api/reports/{id}/matches` | Ranked match candidates with score and reasons |
+| `GET` | `/api/reports/{id}/events` | The report's history: what happened, who did it, when, and the note |
 | `POST` | `/api/reports/{id}/approve` | Body `{ "note": "..." }` — only on a `Pending` report |
 | `POST` | `/api/reports/{id}/reject` | Body `{ "note": "..." }` — the note is required, and only on a `Pending` report |
 | `POST` | `/api/reports/{id}/resolve` | Body `{ "note": "..." }` — closes an approved case |
@@ -197,6 +198,10 @@ Approve and reject are the decision on a report that is still `Pending`, and not
 that already has a decision cannot be flipped by pressing them again, so a published case cannot be
 taken off the site by a stray click. Changing a decision is its own action, `reopen`, which needs a
 reason and puts the report back in the queue as `Pending`.
+
+Every decision writes a line to `ReportEvents` — created, approved, rejected, resolved, reopened,
+matched — with the actor's name and the note that came with it, and the case page shows it as a
+timeline. A match writes a line on both reports, each naming the other one.
 
 `Matched` (مطابقة مؤكدة) is set only by `match`: the authority picks one of the suggested cases and
 confirms it, and both reports move to `Matched` with `MatchedReportId` pointing at each other, so the

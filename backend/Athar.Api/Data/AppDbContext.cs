@@ -13,6 +13,8 @@ public class AppDbContext : DbContext
 
     public DbSet<Report> Reports => Set<Report>();
 
+    public DbSet<ReportEvent> ReportEvents => Set<ReportEvent>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -53,6 +55,25 @@ public class AppDbContext : DbContext
             entity.HasOne(r => r.ReviewedBy)
                 .WithMany()
                 .HasForeignKey(r => r.ReviewedByUserId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<ReportEvent>(entity =>
+        {
+            entity.HasIndex(e => e.ReportId);
+
+            entity.Property(e => e.Type).HasConversion<string>().HasMaxLength(20);
+            entity.Property(e => e.ActorName).HasMaxLength(120);
+            entity.Property(e => e.Note).HasMaxLength(1000);
+
+            entity.HasOne(e => e.Report)
+                .WithMany()
+                .HasForeignKey(e => e.ReportId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.Actor)
+                .WithMany()
+                .HasForeignKey(e => e.ActorUserId)
                 .OnDelete(DeleteBehavior.SetNull);
         });
     }
