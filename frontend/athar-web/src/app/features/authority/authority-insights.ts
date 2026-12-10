@@ -14,6 +14,8 @@ export class AuthorityInsightsPage implements OnInit {
 
   protected readonly data = signal<AuthorityInsights | null>(null);
   protected readonly loading = signal(true);
+  protected readonly exporting = signal(false);
+  protected readonly exportError = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
 
   /** Tallest week, so the bars share one scale. */
@@ -40,6 +42,31 @@ export class AuthorityInsightsPage implements OnInit {
       error: () => {
         this.error.set('تعذر تحميل المؤشرات.');
         this.loading.set(false);
+      }
+    });
+  }
+
+  /** Downloads the numbers as a CSV file the authority can open in Excel and hand over. */
+  protected exportCsv(): void {
+    this.exporting.set(true);
+    this.exportError.set(null);
+
+    this.reports.exportInsightsCsv().subscribe({
+      next: (blob) => {
+        // The file is dated in Cairo time, like the server's own filename.
+        const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
+        const name = `athar-report-${today}.csv`;
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = name;
+        link.click();
+        URL.revokeObjectURL(url);
+        this.exporting.set(false);
+      },
+      error: () => {
+        this.exporting.set(false);
+        this.exportError.set('تعذر تحميل ملف الأرقام. حاول تاني.');
       }
     });
   }

@@ -67,6 +67,11 @@ export class ReportService {
     return this.http.post<Lead>(`${this.url}/public/${encodeURIComponent(publicId)}/leads`, body);
   }
 
+  /** The dashboard numbers as a CSV file, built server-side with a BOM so Excel reads the Arabic. */
+  exportInsightsCsv(): Observable<Blob> {
+    return this.http.get(`${this.url}/insights/export`, { responseType: 'blob' });
+  }
+
   getLeads(reportId: number): Observable<Lead[]> {
     return this.http.get<Lead[]>(`${this.url}/${reportId}/leads`);
   }

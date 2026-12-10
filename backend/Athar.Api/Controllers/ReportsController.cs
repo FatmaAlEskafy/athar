@@ -105,6 +105,21 @@ public class ReportsController : ControllerBase
         return Ok(await _reports.GetInsightsAsync(ct));
     }
 
+    /// <summary>
+    /// The same numbers as the dashboard, as a CSV the authority can hand over. Aggregates only:
+    /// no reporter names, no phones, no photos.
+    /// </summary>
+    [HttpGet("insights/export")]
+    [Authorize(Roles = AuthorityRoles)]
+    public async Task<IActionResult> ExportInsights(CancellationToken ct)
+    {
+        var data = await _reports.GetInsightsAsync(ct);
+        var bytes = InsightsCsv.Build(data, EgyptTime.ToLocal(DateTime.UtcNow), "أثر");
+        var fileName = $"athar-report-{EgyptTime.Today:yyyy-MM-dd}.csv";
+
+        return File(bytes, "text/csv; charset=utf-8", fileName);
+    }
+
     [HttpGet("{id:int}")]
     [Authorize(Roles = AuthorityRoles)]
     public async Task<ActionResult<ReportDto>> GetById(int id, CancellationToken ct)

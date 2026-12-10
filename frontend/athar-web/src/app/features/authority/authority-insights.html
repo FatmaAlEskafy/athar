@@ -9,6 +9,15 @@
     </nav>
     <h1>لوحة المؤشرات</h1>
     <p>أرقام البلاغات وزمن المراجعة ونسب الاعتماد والمطابقة، على مستوى المحافظة.</p>
+    <div class="at-row" style="margin-top: var(--space-4)">
+      <button class="at-btn at-btn--primary" type="button" (click)="exportCsv()" [disabled]="exporting()">
+        {{ exporting() ? 'جارٍ تجهيز الملف…' : 'تحميل الأرقام (CSV)' }}
+      </button>
+      <span class="at-small" style="color: var(--hero-muted, #cfd8e3)">ملف يفتح في إكسل، فيه نفس الأرقام اللي في الصفحة.</span>
+    </div>
+    @if (exportError()) {
+      <div class="at-notice at-notice--error" role="alert" style="margin-top: var(--space-3)">{{ exportError() }}</div>
+    }
     <span class="at-hero__mark" aria-hidden="true">أ</span>
   </div>
 </section>
