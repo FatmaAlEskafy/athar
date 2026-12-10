@@ -118,6 +118,45 @@
             <p class="at-small at-muted" style="margin-top: var(--space-3)">{{ actionHint() }}</p>
           </div>
 
+          <div class="at-card" id="leads">
+            <div class="at-spread" style="margin-bottom: var(--space-4)">
+              <h3>معلومات واردة من الجمهور</h3>
+              <span class="at-small">{{ leads().length }} معلومة · {{ openLeads() }} جديدة</span>
+            </div>
+
+            <p class="at-small at-muted" style="margin-bottom: var(--space-4)">
+              حد شاف البلاغ وقال إن الحالة دي شبه حالته أو عنده معلومة عنها. البيانات دي ما بتظهرش
+              على الموقع، وبتوصل هنا بس.
+            </p>
+
+            @if (leads().length === 0) {
+              <div class="at-empty">لا توجد معلومات واردة على البلاغ ده.</div>
+            } @else {
+              <div class="at-stack">
+                @for (lead of leads(); track lead.id) {
+                  <div class="at-lead" [class.at-lead--handled]="lead.isHandled">
+                    <div class="at-spread" style="gap: var(--space-3)">
+                      <strong>{{ lead.name }}</strong>
+                      <span class="at-badge" [class]="'at-badge ' + (lead.isHandled ? 'at-badge--closed' : 'at-badge--review')">
+                        {{ lead.isHandled ? 'تم التواصل' : 'جديدة' }}
+                      </span>
+                    </div>
+                    <p class="at-small at-muted" style="margin: var(--space-1) 0">
+                      <a [href]="'tel:' + lead.phone" dir="ltr">{{ lead.phone }}</a>
+                      · {{ lead.createdAt | date: 'd MMMM y · h:mm a' }}
+                    </p>
+                    @if (lead.note) {
+                      <p style="margin: 0 0 var(--space-3)">{{ lead.note }}</p>
+                    }
+                    <button class="at-btn at-btn--outline" type="button" (click)="toggleLead(lead)">
+                      {{ lead.isHandled ? 'رجّعها جديدة' : 'تم التواصل' }}
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
           <div class="at-card">
             <div class="at-spread" style="margin-bottom: var(--space-4)">
               <h3>سجل الحالة</h3>

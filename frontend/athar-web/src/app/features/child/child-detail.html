@@ -86,6 +86,53 @@
             </span>
           </div>
 
+          <div class="at-card" id="lead">
+            <h3 style="margin-bottom: var(--space-2)">الحالة دي شبه حالتي</h3>
+            <p class="at-small at-muted" style="margin-bottom: var(--space-4)">
+              لو لقيت طفل وتحس إنه الطفل اللي في البلاغ ده، أو عندك معلومة تربطه بحالة عندك،
+              اكتب بياناتك هنا. المعلومة بتوصل للجهة المختصة بس، ومش بتظهر على الموقع.
+            </p>
+
+            @if (leadSent()) {
+              <div class="at-notice" role="status">
+                <span aria-hidden="true">✓</span>
+                <span>وصلت المعلومة للجهة المختصة على البلاغ ده. هيتواصلوا معاك على الرقم اللي كتبته.</span>
+              </div>
+            } @else {
+              <form [formGroup]="leadForm" (ngSubmit)="sendLead()" novalidate>
+                <label class="at-field">
+                  <span class="at-label">اسمك <span class="at-req" aria-hidden="true">*</span></span>
+                  <input class="at-input" type="text" formControlName="name" aria-required="true" />
+                </label>
+
+                <label class="at-field">
+                  <span class="at-label">رقم الموبايل <span class="at-req" aria-hidden="true">*</span></span>
+                  <input class="at-input at-input--ltr" type="tel" formControlName="phone" placeholder="01xxxxxxxxx" aria-required="true" />
+                </label>
+
+                <label class="at-field">
+                  <span class="at-label">المعلومة اللي عندك <span class="at-req" aria-hidden="true">*</span></span>
+                  <textarea
+                    class="at-input"
+                    rows="4"
+                    formControlName="note"
+                    placeholder="اكتب إيه اللي يخليك تقول إن الحالة دي شبه حالتك: المكان، التاريخ، الوصف، أو رقم بلاغك."
+                    aria-required="true"></textarea>
+                </label>
+
+                @if (leadError()) {
+                  <div class="at-notice at-notice--error" role="alert" style="margin-bottom: var(--space-3)">
+                    {{ leadError() }}
+                  </div>
+                }
+
+                <button class="at-btn at-btn--primary" type="submit" [disabled]="leadSending()">
+                  {{ leadSending() ? 'جارٍ الإرسال…' : 'ابعت المعلومة للجهة المختصة' }}
+                </button>
+              </form>
+            }
+          </div>
+
           <div class="at-card">
             <h3 style="margin-bottom: var(--space-2)">ساعد في وصول البلاغ</h3>
             <p class="at-small at-muted" style="margin-bottom: var(--space-4)">

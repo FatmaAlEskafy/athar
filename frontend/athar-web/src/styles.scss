@@ -1099,6 +1099,19 @@ textarea.at-input {
   background: var(--beige);
 }
 
+/* ---------- Public leads (authority case page) ---------- */
+
+.at-lead {
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-md);
+  background: var(--cream-panel);
+  padding: var(--space-4);
+}
+
+.at-lead--handled {
+  opacity: 0.7;
+}
+
 /* ---------- Decision notice (track page) ---------- */
 
 .at-decision {

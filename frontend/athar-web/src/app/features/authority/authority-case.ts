@@ -3,7 +3,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { GENDER_LABELS, STATUS_LABELS, TYPE_LABELS } from '../../core/constants';
-import { MatchCandidate, ReportDto, ReportEvent, ReportEventType } from '../../core/models/report.models';
+import { Lead, MatchCandidate, ReportDto, ReportEvent, ReportEventType } from '../../core/models/report.models';
 import { ReportService } from '../../core/services/report.service';
 
 @Component({
@@ -19,6 +19,7 @@ export class AuthorityCase implements OnInit {
   protected readonly report = signal<ReportDto | null>(null);
   protected readonly matches = signal<MatchCandidate[]>([]);
   protected readonly events = signal<ReportEvent[]>([]);
+  protected readonly leads = signal<Lead[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly note = signal('');
@@ -67,6 +68,7 @@ export class AuthorityCase implements OnInit {
         this.loading.set(false);
         this.loadMatches();
         this.loadEvents();
+        this.loadLeads();
       },
       error: () => {
         this.error.set('البلاغ غير موجود.');
@@ -94,6 +96,24 @@ export class AuthorityCase implements OnInit {
       default:
         return 'at-badge--closed';
     }
+  }
+
+  protected loadLeads(): void {
+    this.reports.getLeads(this.id).subscribe({
+      next: (leads) => this.leads.set(leads),
+      error: () => this.leads.set([])
+    });
+  }
+
+  /** Leads that came in from the public side of this case and nobody has worked through yet. */
+  protected readonly openLeads = computed(() => this.leads().filter((lead) => !lead.isHandled).length);
+
+  protected toggleLead(lead: Lead): void {
+    this.reports.setLeadHandled(this.id, lead.id, !lead.isHandled).subscribe({
+      next: (updated) =>
+        this.leads.update((all) => all.map((item) => (item.id === updated.id ? updated : item))),
+      error: () => this.actionError.set('تعذر تحديث حالة المعلومة.')
+    });
   }
 
   protected loadMatches(): void {

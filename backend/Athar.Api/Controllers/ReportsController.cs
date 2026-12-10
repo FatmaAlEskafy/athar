@@ -55,6 +55,18 @@ public class ReportsController : ControllerBase
         return Ok(await _reports.TrackAsync(request.ReportNumber, request.Phone, ct));
     }
 
+    /// <summary>
+    /// The public lead form on a case page: a family that found a child points at this case.
+    /// Anonymous and rate limited; only the authority ever reads the leads back.
+    /// </summary>
+    [HttpPost("public/{publicId}/leads")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.LeadSubmit)]
+    public async Task<ActionResult<LeadDto>> CreateLead(string publicId, [FromBody] CreateLeadRequest request, CancellationToken ct)
+    {
+        return StatusCode(StatusCodes.Status201Created, await _reports.CreateLeadAsync(publicId, request, ct));
+    }
+
     /// <summary>Anyone can submit a report. It stays pending until the competent authority reviews it.</summary>
     [HttpPost]
     [AllowAnonymous]
@@ -138,6 +150,20 @@ public class ReportsController : ControllerBase
     }
 
     /// <summary>The report's history: who did what, when, and with which note.</summary>
+    [HttpGet("{id:int}/leads")]
+    [Authorize(Roles = AuthorityRoles)]
+    public async Task<ActionResult<List<LeadDto>>> GetLeads(int id, CancellationToken ct)
+    {
+        return Ok(await _reports.GetLeadsAsync(id, ct));
+    }
+
+    [HttpPost("{id:int}/leads/{leadId:int}/handled")]
+    [Authorize(Roles = AuthorityRoles)]
+    public async Task<ActionResult<LeadDto>> SetLeadHandled(int id, int leadId, [FromBody] LeadHandledRequest request, CancellationToken ct)
+    {
+        return Ok(await _reports.SetLeadHandledAsync(id, leadId, request.Handled, ct));
+    }
+
     [HttpGet("{id:int}/events")]
     [Authorize(Roles = AuthorityRoles)]
     public async Task<ActionResult<List<ReportEventDto>>> GetEvents(int id, CancellationToken ct)

@@ -24,6 +24,13 @@ public interface IReportService
     Task<ReportStatsDto> GetStatsAsync(CancellationToken ct = default);
     Task<AuthorityInsightsDto> GetInsightsAsync(CancellationToken ct = default);
     Task<TrackedReportDto> TrackAsync(string reportNumber, string phone, CancellationToken ct = default);
+
+    // Leads sent in from the public side of a case.
+    Task<LeadDto> CreateLeadAsync(string publicId, CreateLeadRequest request, CancellationToken ct = default);
+
+    Task<List<LeadDto>> GetLeadsAsync(int reportId, CancellationToken ct = default);
+
+    Task<LeadDto> SetLeadHandledAsync(int reportId, int leadId, bool handled, CancellationToken ct = default);
 }
 
 public class ReportService : IReportService
@@ -776,4 +783,113 @@ public class ReportService : IReportService
             TotalCount = total
         };
     }
+
+    /// <summary>
+    /// A stranger, usually a family that has found a child, points at one public case and says
+    /// it looks like theirs. The lead is stored against that case and only the authority sees it.
+    /// </summary>
+    public async Task<LeadDto> CreateLeadAsync(string publicId, CreateLeadRequest request, CancellationToken ct = default)
+    {
+        if (!_publicIds.TryDecode(publicId, out var id))
+        {
+            throw AppException.NotFound("هذا البلاغ غير متاح.");
+        }
+
+        // Only a case that is actually public can collect leads, so a pending or rejected
+        // report id cannot be used to post into a case nobody can see.
+        var report = await _db.Reports.AsNoTracking()
+            .FirstOrDefaultAsync(r => r.Id == id
+                                      && r.Type == ReportType.Missing
+                                      && (r.Status == ReportStatus.Approved
+                                          || r.Status == ReportStatus.Matched
+                                          || r.Status == ReportStatus.Resolved), ct);
+
+        if (report is null)
+        {
+            throw AppException.NotFound("هذا البلاغ غير متاح.");
+        }
+
+        var phone = NormalizePhone(request.Phone);
+
+        if (phone.Length < 7)
+        {
+            throw AppException.BadRequest("رقم الموبايل غير صحيح.");
+        }
+
+        // The same phone writing about the same case again within a day is a double tap, not
+        // new information. Hand back the lead that is already there instead of a second row.
+        var since = DateTime.UtcNow.AddDays(-1);
+        var recent = await _db.ReportLeads
+            .Where(l => l.ReportId == report.Id && l.CreatedAt >= since)
+            .ToListAsync(ct);
+
+        var duplicate = recent.FirstOrDefault(l => NormalizePhone(l.Phone) == phone);
+
+        if (duplicate is not null)
+        {
+            return MapLead(duplicate);
+        }
+
+        var lead = new ReportLead
+        {
+            ReportId = report.Id,
+            Name = request.Name.Trim(),
+            Phone = request.Phone.Trim(),
+            Note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim()
+        };
+
+        _db.ReportLeads.Add(lead);
+        await _db.SaveChangesAsync(ct);
+
+        return MapLead(lead);
+    }
+
+    public async Task<List<LeadDto>> GetLeadsAsync(int reportId, CancellationToken ct = default)
+    {
+        var exists = await _db.Reports.AnyAsync(r => r.Id == reportId, ct);
+
+        if (!exists)
+        {
+            throw AppException.NotFound("البلاغ غير موجود.");
+        }
+
+        var leads = await _db.ReportLeads.AsNoTracking()
+            .Where(l => l.ReportId == reportId)
+            .OrderByDescending(l => l.CreatedAt)
+            .ThenByDescending(l => l.Id)
+            .ToListAsync(ct);
+
+        return leads.Select(MapLead).ToList();
+    }
+
+    public async Task<LeadDto> SetLeadHandledAsync(int reportId, int leadId, bool handled, CancellationToken ct = default)
+    {
+        var lead = await _db.ReportLeads
+            .FirstOrDefaultAsync(l => l.Id == leadId && l.ReportId == reportId, ct);
+
+        if (lead is null)
+        {
+            throw AppException.NotFound("المعلومة غير موجودة.");
+        }
+
+        lead.IsHandled = handled;
+        lead.HandledAt = handled ? DateTime.UtcNow : null;
+
+        await _db.SaveChangesAsync(ct);
+
+        return MapLead(lead);
+    }
+
+    private static LeadDto MapLead(ReportLead lead) => new()
+    {
+        Id = lead.Id,
+        Name = lead.Name,
+        Phone = lead.Phone,
+        Note = lead.Note,
+        IsHandled = lead.IsHandled,
+
+        // Stored as UTC; the Z keeps the browser on Cairo time.
+        CreatedAt = DateTime.SpecifyKind(lead.CreatedAt, DateTimeKind.Utc),
+        HandledAt = lead.HandledAt is null ? null : DateTime.SpecifyKind(lead.HandledAt.Value, DateTimeKind.Utc)
+    };
 }

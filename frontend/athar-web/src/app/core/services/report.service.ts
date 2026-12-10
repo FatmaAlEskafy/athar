@@ -4,6 +4,8 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   AuthorityInsights,
+  CreateLeadRequest,
+  Lead,
   MatchCandidate,
   ReportEvent,
   PagedResult,
@@ -58,6 +60,19 @@ export class ReportService {
 
   getPublicReport(publicId: string): Observable<PublicReportDto> {
     return this.http.get<PublicReportDto>(`${this.url}/public/${encodeURIComponent(publicId)}`);
+  }
+
+  /** A family saying this case looks like theirs. Anonymous; the authority reads it back. */
+  createLead(publicId: string, body: CreateLeadRequest): Observable<Lead> {
+    return this.http.post<Lead>(`${this.url}/public/${encodeURIComponent(publicId)}/leads`, body);
+  }
+
+  getLeads(reportId: number): Observable<Lead[]> {
+    return this.http.get<Lead[]>(`${this.url}/${reportId}/leads`);
+  }
+
+  setLeadHandled(reportId: number, leadId: number, handled: boolean): Observable<Lead> {
+    return this.http.post<Lead>(`${this.url}/${reportId}/leads/${leadId}/handled`, { handled });
   }
 
   createReport(form: FormData): Observable<ReportDto> {

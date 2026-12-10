@@ -68,6 +68,24 @@ export interface TrackedReport {
   publicId?: string | null;
 }
 
+/** A lead sent from a public case page: someone saying this case looks like theirs. */
+export interface Lead {
+  id: number;
+  name: string;
+  phone: string;
+  note?: string | null;
+  createdAt: string;
+  isHandled: boolean;
+  handledAt?: string | null;
+}
+
+/** What the public lead form sends. */
+export interface CreateLeadRequest {
+  name: string;
+  phone: string;
+  note: string;
+}
+
 export interface PagedResult<T> {
   items: T[];
   page: number;

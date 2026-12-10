@@ -23,4 +23,10 @@ public static class RateLimitPolicies
     /// a way to fill the host's disk.
     /// </summary>
     public const string ReportSubmit = "report-submit";
+
+    /// <summary>
+    /// The public lead form on a case page. Anonymous and open to anyone, so it gets its own
+    /// small budget instead of sharing the report form's.
+    /// </summary>
+    public const string LeadSubmit = "lead-submit";
 }
