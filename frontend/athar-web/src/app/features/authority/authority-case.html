@@ -69,8 +69,8 @@
             @if (item.matchedReportId) {
               <h3 style="margin: var(--space-6) 0 var(--space-2)">مطابقة مؤكدة</h3>
               <p class="at-muted">
-                البلاغ ده متطابق مع البلاغ
-                <a [routerLink]="['/authority', item.matchedReportId]" dir="ltr">{{ item.matchedReportNumber }}</a>.
+                مطابقة مؤكدة مع البلاغ
+                <a [routerLink]="['/authority', item.matchedReportId]" dir="ltr">{{ item.matchedReportNumber }}</a>
               </p>
             }
           </div>
