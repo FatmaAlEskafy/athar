@@ -39,7 +39,7 @@
             <h2 style="font-size: 26px; margin-bottom: var(--space-4)">{{ item.childName }}</h2>
 
             <dl class="at-dl">
-              <div><dt>العمر</dt><dd>{{ item.age ? item.age + ' سنة' : (item.birthYear ? 'سنة الميلاد ' + item.birthYear : 'غير محدد') }}</dd></div>
+              <div><dt>العمر</dt><dd>{{ item.age != null ? item.age + ' سنة' : (item.birthYear != null ? 'سنة الميلاد ' + item.birthYear : 'غير محدد') }}</dd></div>
               <div><dt>النوع</dt><dd>{{ genderLabels[item.gender] }}</dd></div>
               <div><dt>المحافظة</dt><dd>{{ item.governorate }}</dd></div>
               <div><dt>المنطقة</dt><dd>{{ item.area }}</dd></div>
@@ -122,7 +122,7 @@
                         <p class="at-small">
                           {{ typeLabels[candidate.report.type] }} ·
                           {{ candidate.report.governorate }} · {{ candidate.report.area }}
-                          @if (candidate.report.age) { · {{ candidate.report.age }} سنة }
+                          @if (candidate.report.age != null) { · {{ candidate.report.age }} سنة }
                         </p>
                       </div>
                       <div style="text-align: center">

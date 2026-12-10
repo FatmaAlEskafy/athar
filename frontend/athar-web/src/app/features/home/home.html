@@ -115,7 +115,7 @@
               <span class="at-badge at-badge--missing">مفقود</span>
               <h3 class="at-child-card__title">{{ item.childName }}</h3>
               <p class="at-child-card__meta">
-                @if (item.age) { {{ item.age }} سنة · }
+                @if (item.age != null) { {{ item.age }} سنة · }
                 {{ item.governorate }}
               </p>
               <p class="at-child-card__meta">آخر ظهور: {{ item.incidentDate | date: 'd MMMM y' }}</p>

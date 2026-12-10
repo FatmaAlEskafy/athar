@@ -58,7 +58,8 @@ export class ReportForm {
     const age = group.get('age')?.value;
     const birthYear = group.get('birthYear')?.value;
 
-    return age || birthYear ? null : { ageOrBirthYear: true };
+    // 0 is a real age (a child under one), so test for null instead of truthiness.
+    return age != null || birthYear != null ? null : { ageOrBirthYear: true };
   }
 
   protected setType(value: ReportType): void {
