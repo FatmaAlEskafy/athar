@@ -4,9 +4,13 @@
    ========================================================================== */
 
 :root {
+  color-scheme: light;
+
   /* Brand */
   --navy: #0b1f3a;
   --navy-hover: #16305a;
+  --navy-btn: #0b1f3a;
+  --navy-btn-hover: #16305a;
   --navy-logo: #0b2d5b;
   --beige: #d4a359;
   --gold-hover: #c49246;
@@ -22,8 +26,10 @@
   --hero-blue: #e7eff7;
   --soft-blue: #e6eef6;
   --white: #ffffff;
+  --surface: #ffffff;
 
   /* Text */
+  --ink: #0b1f3a;
   --text-body: #3f4a5a;
   --text-secondary: #5b6676;
   --slate: #6b7280;
@@ -71,6 +77,72 @@
   --space-16: 64px;
 }
 
+/* ==========================================================================
+   Dark theme.
+   Same design system and the same class names: only the token values change,
+   so every .at- class follows. The header toggle writes data-theme on <html>
+   and remembers the choice in localStorage (see ThemeService).
+   ========================================================================== */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Brand: the footer and notice bar stay deep navy; buttons lift a step so
+     they still read as raised controls on a dark ground. */
+  --navy: #0b1f3a;
+  --navy-hover: #16305a;
+  --navy-btn: #244a78;
+  --navy-btn-hover: #2d5c92;
+  --navy-logo: #16345f;
+  --beige: #d4a359;
+  --gold-hover: #c49246;
+  --gold-text: #e2b46c;
+  --gold-bright: #d8a659;
+  --gold-tint: #2b2317;
+
+  /* Grounds */
+  --cream: #0c121c;
+  --cream-warm: #101827;
+  --cream-panel: #172131;
+  --cream-card: #141d2b;
+  --hero-blue: #16283d;
+  --soft-blue: #1a2a42;
+  --white: #131c2a;
+  --surface: #131c2a;
+
+  /* Text */
+  --ink: #eef3f9;
+  --text-body: #c2ccda;
+  --text-secondary: #9aa7b8;
+  --slate: #8c99aa;
+  --slate-strong: #c3cddb;
+  --placeholder: #78859a;
+  --footer-text: #c5cfda;
+
+  /* Lines */
+  --line: #2a3648;
+  --line-strong: #3d4d64;
+  --card-line: #23303f;
+  --cream-line: #26313f;
+  --hero-line: #263a50;
+
+  /* Status */
+  --status-review-bg: #2a2117;
+  --status-review-text: #e8bd7e;
+  --status-missing-bg: #33261a;
+  --status-found-bg: #14302a;
+  --status-found-text: #86d3a9;
+  --status-found-dot: #4fbb87;
+  --status-closed-bg: #1c2534;
+  --error: #ff9a92;
+  --error-bg: #2b1615;
+  --error-line: #5b2723;
+
+  /* Shape */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-panel: 0 2px 6px rgba(0, 0, 0, 0.4), 0 18px 48px rgba(0, 0, 0, 0.45);
+  --shadow-hover: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
 *,
 *::before,
 *::after {
@@ -94,7 +166,7 @@ body {
 
 h1, h2, h3, h4 {
   margin: 0;
-  color: var(--navy);
+  color: var(--ink);
   font-weight: 700;
   line-height: 1.35;
 }
@@ -104,7 +176,7 @@ p {
 }
 
 a {
-  color: var(--navy);
+  color: var(--ink);
   text-decoration: none;
 }
 
@@ -187,18 +259,18 @@ button {
 }
 
 .at-btn--navy {
-  background: var(--navy);
+  background: var(--navy-btn);
   color: #fff;
 }
 
 .at-btn--navy:hover {
-  background: var(--navy-hover);
+  background: var(--navy-btn-hover);
 }
 
 .at-btn--outline {
   background: transparent;
-  border-color: rgba(11, 31, 58, 0.35);
-  color: var(--navy);
+  border-color: var(--line-strong);
+  color: var(--ink);
 }
 
 .at-btn--outline:hover {
@@ -223,7 +295,7 @@ button {
 }
 
 .at-btn--ghost:hover {
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .at-btn:disabled {
@@ -271,7 +343,7 @@ button {
 .at-badge--approved {
   background: var(--hero-blue);
   border-color: var(--hero-line);
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .at-badge--found {
@@ -298,7 +370,7 @@ button {
 /* ---------- Cards ---------- */
 
 .at-card {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--card-line);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
@@ -339,7 +411,7 @@ button {
   font-size: 14px;
   font-weight: 600;
   line-height: 22px;
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .at-req {
@@ -358,8 +430,8 @@ button {
   padding: 12px 14px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
-  background: #fff;
-  color: var(--navy);
+  background: var(--surface);
+  color: var(--ink);
   font-family: inherit;
   font-size: 15px;
   line-height: 24px;
@@ -563,7 +635,7 @@ textarea.at-input {
 }
 
 .at-header {
-  background: #fff;
+  background: var(--surface);
   border-bottom: 1px solid var(--card-line);
   position: sticky;
   top: 0;
@@ -586,7 +658,7 @@ textarea.at-input {
   gap: 10px;
   font-size: 24px;
   font-weight: 700;
-  color: var(--navy-logo);
+  color: var(--ink);
   white-space: nowrap;
 }
 
@@ -646,8 +718,39 @@ textarea.at-input {
   width: 44px;
   height: 44px;
   font-size: 20px;
-  color: var(--navy);
+  color: var(--ink);
   cursor: pointer;
+}
+
+.at-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 200ms ease, color 200ms ease, background-color 200ms ease;
+}
+
+.at-theme-toggle:hover {
+  border-color: var(--beige);
+  color: var(--gold-text);
+  background: var(--cream-panel);
+}
+
+.at-theme-toggle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(212, 163, 89, 0.35);
+}
+
+.at-theme-toggle svg {
+  width: 20px;
+  height: 20px;
 }
 
 /* ---------- Footer ---------- */
@@ -763,7 +866,7 @@ textarea.at-input {
 /* ---------- Report / child cards ---------- */
 
 .at-child-card {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--card-line);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
@@ -783,7 +886,7 @@ textarea.at-input {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--navy);
+  color: var(--ink);
   font-size: 42px;
   font-weight: 700;
   overflow: hidden;
@@ -810,7 +913,7 @@ textarea.at-input {
 .at-child-card__title {
   font-size: 20px;
   line-height: 30px;
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .at-child-card__meta {
@@ -830,7 +933,7 @@ textarea.at-input {
   grid-template-columns: 2fr 1fr 1fr auto;
   gap: var(--space-3);
   align-items: end;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--card-line);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
@@ -842,7 +945,7 @@ textarea.at-input {
 .at-table {
   width: 100%;
   border-collapse: collapse;
-  background: #fff;
+  background: var(--surface);
   border-radius: var(--radius-md);
   overflow: hidden;
   box-shadow: var(--shadow-card);
@@ -858,7 +961,7 @@ textarea.at-input {
 
 .at-table th {
   background: var(--cream-panel);
-  color: var(--navy);
+  color: var(--ink);
   font-weight: 600;
   font-size: 13px;
 }
@@ -869,7 +972,7 @@ textarea.at-input {
 
 .at-table td a {
   font-weight: 600;
-  color: var(--navy);
+  color: var(--ink);
 }
 
 .at-table td a:hover {
@@ -903,7 +1006,7 @@ textarea.at-input {
   padding: var(--space-12);
   text-align: center;
   color: var(--text-secondary);
-  background: #fff;
+  background: var(--surface);
   border: 1px dashed var(--line);
   border-radius: var(--radius-md);
 }
@@ -964,7 +1067,7 @@ textarea.at-input {
 .at-dl dd {
   margin: 0;
   font-size: 15px;
-  color: var(--navy);
+  color: var(--ink);
   font-weight: 600;
 }
 
@@ -1040,14 +1143,16 @@ textarea.at-input {
 @media (max-width: 720px) {
   .at-container { padding: 0 20px; }
   .at-notice-bar__in { padding: 8px 20px; flex-direction: column; align-items: flex-start; gap: 2px; }
-  .at-header__in { padding: 0 20px; gap: var(--space-3); }
+  .at-header__in { padding: 0 16px; gap: var(--space-2); }
+  .at-header__actions { gap: var(--space-2); }
+  .at-theme-toggle { align-self: flex-start; }
   .at-menu-toggle { display: inline-flex; align-items: center; justify-content: center; margin-inline-start: auto; }
   .at-nav {
     display: none;
     position: absolute;
     inset-inline: 0;
     top: 100%;
-    background: #fff;
+    background: var(--surface);
     border-bottom: 1px solid var(--card-line);
     padding: var(--space-4) 20px;
     flex-direction: column;

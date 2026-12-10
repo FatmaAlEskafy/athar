@@ -256,6 +256,10 @@ athar/
 - Colours, type scale, radii, badges and button variants follow the Athar design system v4.
 - The JWT is kept in `localStorage` and attached by a functional `HttpInterceptorFn`; a 401 signs the
   user out and sends them to the sign-in page.
+- Light and dark mode: the button at the end of the header nav switches the theme, the choice is kept
+  in `localStorage`, and `index.html` applies it before the first paint so a reload never flashes the
+  wrong theme. Dark mode is a second set of values for the same tokens in `styles.scss`, so every
+  `.at-` class follows without a second stylesheet.
 - `authGuard`, `authorityGuard` and `guestGuard` protect the routes.
 - The 122 emergency number is a `tel:` link everywhere it appears.
 
