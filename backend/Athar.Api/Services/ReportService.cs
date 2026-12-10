@@ -43,7 +43,7 @@ public class ReportService : IReportService
             throw AppException.BadRequest("اكتب العمر أو سنة الميلاد.");
         }
 
-        if (request.IncidentDate == default || request.IncidentDate.Date > DateTime.UtcNow.Date)
+        if (request.IncidentDate == default || request.IncidentDate.Date > EgyptTime.Today)
         {
             throw AppException.BadRequest("تاريخ الواقعة لا يمكن أن يكون في المستقبل.");
         }

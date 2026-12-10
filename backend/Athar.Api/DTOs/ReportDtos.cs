@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Athar.Api.Models;
+using Athar.Api.Common;
 
 namespace Athar.Api.DTOs;
 
@@ -62,7 +63,7 @@ public class CreateReportRequest : IValidatableObject
         {
             yield return new ValidationResult("اختر تاريخ الواقعة.", new[] { nameof(IncidentDate) });
         }
-        else if (IncidentDate.Date > DateTime.UtcNow.Date)
+        else if (IncidentDate.Date > EgyptTime.Today)
         {
             yield return new ValidationResult("تاريخ الواقعة لا يمكن أن يكون في المستقبل.", new[] { nameof(IncidentDate) });
         }
