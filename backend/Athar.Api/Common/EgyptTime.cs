@@ -10,7 +10,14 @@ public static class EgyptTime
 {
     private static readonly TimeZoneInfo Zone = ResolveZone();
 
-    public static DateTime Today => TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, Zone).Date;
+    public static DateTime Today => ToLocal(DateTime.UtcNow).Date;
+
+    /// <summary>The same instant as it reads on an Egyptian clock.</summary>
+    public static DateTime ToLocal(DateTime utc)
+    {
+        var value = utc.Kind == DateTimeKind.Local ? utc.ToUniversalTime() : DateTime.SpecifyKind(utc, DateTimeKind.Utc);
+        return TimeZoneInfo.ConvertTimeFromUtc(value, Zone);
+    }
 
     private static TimeZoneInfo ResolveZone()
     {

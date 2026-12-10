@@ -56,6 +56,10 @@
   --error-bg: #fef3f2;
   --error-line: #fecdca;
 
+  /* Charts: the missing-child series is navy on the light ground and a lifted
+     blue on the dark one, so a bar never disappears into the card. */
+  --chart-missing: #0b1f3a;
+
   /* Shape */
   --radius-sm: 10px;
   --radius-md: 16px;
@@ -141,6 +145,8 @@
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.35);
   --shadow-panel: 0 2px 6px rgba(0, 0, 0, 0.4), 0 18px 48px rgba(0, 0, 0, 0.45);
   --shadow-hover: 0 6px 18px rgba(0, 0, 0, 0.5);
+  --chart-missing: #7aa2d4;
+
 }
 
 *,
@@ -977,6 +983,106 @@ textarea.at-input {
 
 .at-table td a:hover {
   color: var(--gold-text);
+}
+
+/* ---------- Authority dashboard bars ---------- */
+
+.at-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 220px;
+  padding-top: var(--space-4);
+  border-bottom: 1px solid var(--card-line);
+}
+
+.at-bar {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  height: 220px;
+}
+
+.at-bar__count {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.at-bar__track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  flex: 1;
+}
+
+.at-bar__stack {
+  display: flex;
+  flex-direction: column-reverse;
+  width: 100%;
+  max-width: 64px;
+  margin: 0 auto;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  overflow: hidden;
+  min-height: 2px;
+}
+
+.at-bar__empty {
+  display: block;
+  width: 100%;
+  max-width: 64px;
+  margin: 0 auto;
+  height: 1px;
+  background: var(--card-line);
+}
+
+.at-bar__seg {
+  display: block;
+  width: 100%;
+}
+
+.at-bar__seg--missing {
+  background: var(--chart-missing);
+}
+
+.at-bar__seg--found {
+  background: var(--beige);
+  flex: 1;
+}
+
+.at-bar__label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.at-legend {
+  display: flex;
+  gap: var(--space-6);
+  margin-top: var(--space-4);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.at-legend__dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-inline-end: var(--space-2);
+}
+
+.at-legend__dot--missing {
+  background: var(--chart-missing);
+}
+
+.at-legend__dot--found {
+  background: var(--beige);
 }
 
 /* ---------- Pager ---------- */

@@ -55,6 +55,13 @@ export const routes: Routes = [
     title: 'بلاغات الجهة المختصة · أثر'
   },
   {
+    path: 'authority/insights',
+    loadComponent: () =>
+      import('./features/authority/authority-insights').then((m) => m.AuthorityInsightsPage),
+    canActivate: [authorityGuard],
+    title: 'لوحة المؤشرات · أثر'
+  },
+  {
     path: 'authority/:id',
     loadComponent: () => import('./features/authority/authority-case').then((m) => m.AuthorityCase),
     canActivate: [authorityGuard],

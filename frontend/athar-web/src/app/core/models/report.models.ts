@@ -100,6 +100,46 @@ export interface ReportStats {
   totalMissing: number;
 }
 
+export interface WeeklyInsight {
+  weekStart: string;
+  missing: number;
+  found: number;
+  total: number;
+}
+
+export interface GovernorateInsight {
+  governorate: string;
+  missing: number;
+  found: number;
+  total: number;
+  pending: number;
+}
+
+export interface OldestPending {
+  id: number;
+  reportNumber: string;
+  childName: string;
+  createdAt: string;
+  daysWaiting: number;
+}
+
+export interface AuthorityInsights {
+  weekly: WeeklyInsight[];
+  governorates: GovernorateInsight[];
+  medianReviewHours: number | null;
+  decisions: number;
+  approvals: number;
+  rejections: number;
+  approvalRate: number | null;
+  rejectionRate: number | null;
+  matchedPairs: number;
+  matchRate: number | null;
+  oldestPending: OldestPending | null;
+  totalReports: number;
+  totalMissing: number;
+  totalFound: number;
+}
+
 export interface PublicReportQuery {
   search?: string;
   governorate?: string;

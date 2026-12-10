@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
+  AuthorityInsights,
   MatchCandidate,
   ReportEvent,
   PagedResult,
@@ -85,6 +86,11 @@ export class ReportService {
 
   getStats(): Observable<ReportStats> {
     return this.http.get<ReportStats>(`${this.url}/stats`);
+  }
+
+  /** The authority dashboard: weekly series, governorate counts, timings, rates, oldest pending case. */
+  getInsights(): Observable<AuthorityInsights> {
+    return this.http.get<AuthorityInsights>(`${this.url}/insights`);
   }
 
   approve(id: number, note: string | null): Observable<ReportDto> {

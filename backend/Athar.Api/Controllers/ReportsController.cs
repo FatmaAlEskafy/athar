@@ -84,6 +84,14 @@ public class ReportsController : ControllerBase
         return Ok(await _reports.GetStatsAsync(ct));
     }
 
+    /// <summary>The authority dashboard: weekly series, governorate counts, timings, rates and the oldest pending case.</summary>
+    [HttpGet("insights")]
+    [Authorize(Roles = AuthorityRoles)]
+    public async Task<ActionResult<AuthorityInsightsDto>> GetInsights(CancellationToken ct)
+    {
+        return Ok(await _reports.GetInsightsAsync(ct));
+    }
+
     [HttpGet("{id:int}")]
     [Authorize(Roles = AuthorityRoles)]
     public async Task<ActionResult<ReportDto>> GetById(int id, CancellationToken ct)

@@ -13,6 +13,11 @@
 
 <section class="at-section">
   <div class="at-container">
+    <div class="at-row" style="justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-6)">
+      <h2 class="at-head" style="font-size: 18px; margin: 0">البلاغات</h2>
+      <a class="at-btn at-btn--outline" routerLink="/authority/insights">لوحة المؤشرات</a>
+    </div>
+
     @if (stats(); as s) {
       <div class="at-grid at-grid--4" style="margin-bottom: var(--space-8)">
         <div class="at-card">

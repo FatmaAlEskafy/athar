@@ -22,6 +22,7 @@ public interface IReportService
     Task<List<ReportEventDto>> GetEventsAsync(int id, CancellationToken ct = default);
     Task<List<MatchCandidateDto>> GetMatchesAsync(int id, CancellationToken ct = default);
     Task<ReportStatsDto> GetStatsAsync(CancellationToken ct = default);
+    Task<AuthorityInsightsDto> GetInsightsAsync(CancellationToken ct = default);
     Task<TrackedReportDto> TrackAsync(string reportNumber, string phone, CancellationToken ct = default);
 }
 
@@ -466,6 +467,168 @@ public class ReportService : IReportService
             FoundReports = await _db.Reports.CountAsync(r => r.Type == ReportType.Found, ct),
             TotalMissing = await _db.Reports.CountAsync(r => r.Type == ReportType.Missing, ct)
         };
+    }
+
+    /// <summary>How many weeks the weekly series covers.</summary>
+    private const int InsightWeeks = 8;
+
+    public async Task<AuthorityInsightsDto> GetInsightsAsync(CancellationToken ct = default)
+    {
+        var reports = await _db.Reports.AsNoTracking()
+            .Select(r => new
+            {
+                r.Id,
+                r.ReportNumber,
+                r.ChildName,
+                r.Type,
+                r.Status,
+                r.Governorate,
+                r.CreatedAt,
+                r.ReviewedAt,
+                r.MatchedReportId
+            })
+            .ToListAsync(ct);
+
+        // ---- Weeks: Saturday to Friday, in Egypt time, oldest first ----
+        var today = EgyptTime.Today;
+        var thisWeek = WeekStart(today);
+        var weeks = new List<WeeklyInsightDto>();
+
+        for (var offset = InsightWeeks - 1; offset >= 0; offset--)
+        {
+            weeks.Add(new WeeklyInsightDto { WeekStart = thisWeek.AddDays(-7 * offset) });
+        }
+
+        foreach (var report in reports)
+        {
+            var start = WeekStart(EgyptTime.ToLocal(report.CreatedAt).Date);
+            var bucket = weeks.FirstOrDefault(w => w.WeekStart == start);
+
+            if (bucket is null)
+            {
+                continue;
+            }
+
+            if (report.Type == ReportType.Missing)
+            {
+                bucket.Missing++;
+            }
+            else
+            {
+                bucket.Found++;
+            }
+
+            bucket.Total++;
+        }
+
+        // ---- Governorates: one row each, zeros included ----
+        var governorates = new List<GovernorateInsightDto>();
+
+        void AddGovernorateRow(string name)
+        {
+            var rows = reports.Where(r => SameGovernorate(r.Governorate, name)).ToList();
+            governorates.Add(new GovernorateInsightDto
+            {
+                Governorate = name,
+                Missing = rows.Count(r => r.Type == ReportType.Missing),
+                Found = rows.Count(r => r.Type == ReportType.Found),
+                Total = rows.Count,
+                Pending = rows.Count(r => r.Status == ReportStatus.Pending)
+            });
+        }
+
+        foreach (var name in EgyptGovernorates.All)
+        {
+            AddGovernorateRow(name);
+        }
+
+        // A governorate typed differently from the list still counts, so nothing silently vanishes.
+        foreach (var extra in reports.Select(r => r.Governorate).Distinct()
+                     .Where(g => !EgyptGovernorates.All.Any(name => SameGovernorate(name, g))))
+        {
+            AddGovernorateRow(extra);
+        }
+
+        // ---- Submission to review ----
+        // ReviewedAt is the source of truth: every decision path sets it, including the seeded
+        // demo cases, so the dashboard does not need the event log to be backfilled.
+        var reviewed = reports
+            .Where(r => r.ReviewedAt is not null && r.Status != ReportStatus.Pending)
+            .ToList();
+
+        var waitHours = reviewed
+            .Select(r => (r.ReviewedAt!.Value - r.CreatedAt).TotalHours)
+            .Where(hours => hours >= 0)
+            .OrderBy(hours => hours)
+            .ToList();
+
+        double? median = null;
+
+        if (waitHours.Count > 0)
+        {
+            var middle = waitHours.Count / 2;
+            median = waitHours.Count % 2 == 1
+                ? waitHours[middle]
+                : (waitHours[middle - 1] + waitHours[middle]) / 2;
+            median = Math.Round(median.Value, 1);
+        }
+
+        // A matched or resolved case only gets there after approval, so it counts as approved.
+        var approvals = reviewed.Count(r => r.Status is ReportStatus.Approved or ReportStatus.Matched or ReportStatus.Resolved);
+        var rejections = reviewed.Count(r => r.Status == ReportStatus.Rejected);
+        var decided = approvals + rejections;
+
+        // Both sides of a confirmed pair point at each other, so halve the links.
+        var matchedPairs = reports.Count(r => r.MatchedReportId is not null) / 2;
+        var totalMissing = reports.Count(r => r.Type == ReportType.Missing);
+
+        var oldest = reports
+            .Where(r => r.Status == ReportStatus.Pending)
+            .OrderBy(r => r.CreatedAt)
+            .FirstOrDefault();
+
+        return new AuthorityInsightsDto
+        {
+            Weekly = weeks,
+            Governorates = governorates,
+            MedianReviewHours = median,
+            Decisions = decided,
+            Approvals = approvals,
+            Rejections = rejections,
+            ApprovalRate = decided == 0 ? null : Math.Round(approvals * 100.0 / decided, 1),
+            RejectionRate = decided == 0 ? null : Math.Round(rejections * 100.0 / decided, 1),
+            MatchedPairs = matchedPairs,
+            MatchRate = totalMissing == 0 ? null : Math.Round(matchedPairs * 100.0 / totalMissing, 1),
+            OldestPending = oldest is null
+                ? null
+                : new OldestPendingDto
+                {
+                    Id = oldest.Id,
+                    ReportNumber = oldest.ReportNumber,
+                    ChildName = oldest.ChildName,
+                    CreatedAt = oldest.CreatedAt,
+                    DaysWaiting = Math.Max(0, (today - EgyptTime.ToLocal(oldest.CreatedAt).Date).Days)
+                },
+            TotalReports = reports.Count,
+            TotalMissing = totalMissing,
+            TotalFound = reports.Count(r => r.Type == ReportType.Found)
+        };
+    }
+
+    /// <summary>Governorate names come from a fixed list, but compare them forgivingly.</summary>
+    private static bool SameGovernorate(string? left, string? right)
+    {
+        static string Clean(string? value) =>
+            new string((value ?? string.Empty).Where(c => !char.IsWhiteSpace(c)).ToArray());
+
+        return Clean(left) == Clean(right);
+    }
+
+    /// <summary>The Saturday that starts the week a date falls in.</summary>
+    private static DateTime WeekStart(DateTime date)
+    {
+        var sinceSaturday = ((int)date.DayOfWeek - (int)DayOfWeek.Saturday + 7) % 7;
+        return date.AddDays(-sinceSaturday).Date;
     }
 
     public async Task<TrackedReportDto> TrackAsync(string reportNumber, string phone, CancellationToken ct = default)

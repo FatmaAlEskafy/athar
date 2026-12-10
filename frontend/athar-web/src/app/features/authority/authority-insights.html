@@ -1,0 +1,137 @@
+<section class="at-hero">
+  <div class="at-container at-hero__in">
+    <nav class="at-crumb" aria-label="مسار التنقل">
+      <a routerLink="/">الرئيسية</a>
+      <span aria-hidden="true">/</span>
+      <a routerLink="/authority">بلاغات الجهة المختصة</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">لوحة المؤشرات</span>
+    </nav>
+    <h1>لوحة المؤشرات</h1>
+    <p>أرقام البلاغات وزمن المراجعة ونسب الاعتماد والمطابقة، على مستوى المحافظة.</p>
+    <span class="at-hero__mark" aria-hidden="true">أ</span>
+  </div>
+</section>
+
+<section class="at-section">
+  <div class="at-container">
+    @if (loading()) {
+      <p class="at-muted">جارٍ التحميل…</p>
+    } @else if (error()) {
+      <div class="at-notice at-notice--error" role="alert">{{ error() }}</div>
+    } @else if (data(); as d) {
+      <div class="at-grid at-grid--4">
+        <div class="at-card">
+          <p class="at-small">زمن المراجعة (الوسيط)</p>
+          <p class="at-score">{{ reviewTime(d.medianReviewHours) }}</p>
+          <p class="at-small">من التقديم إلى القرار، على {{ d.decisions }} بلاغًا تمت مراجعته</p>
+        </div>
+        <div class="at-card">
+          <p class="at-small">نسبة الاعتماد</p>
+          <p class="at-score">{{ percent(d.approvalRate) }}</p>
+          <p class="at-small">{{ d.approvals }} اعتماد من {{ d.decisions }} بلاغًا تمت مراجعته</p>
+        </div>
+        <div class="at-card">
+          <p class="at-small">نسبة الرفض</p>
+          <p class="at-score">{{ percent(d.rejectionRate) }}</p>
+          <p class="at-small">{{ d.rejections }} رفض من {{ d.decisions }} بلاغًا تمت مراجعته</p>
+        </div>
+        <div class="at-card">
+          <p class="at-small">نسبة المطابقة</p>
+          <p class="at-score">{{ percent(d.matchRate) }}</p>
+          <p class="at-small">{{ d.matchedPairs }} مطابقة من أصل {{ d.totalMissing }} بلاغ لطفل مفقود</p>
+        </div>
+      </div>
+
+      <div class="at-card" style="margin-top: var(--space-6)">
+        <div class="at-row" style="justify-content: space-between; align-items: baseline; gap: var(--space-4); flex-wrap: wrap">
+          <div>
+            <p class="at-small" style="margin: 0">أقدم بلاغ قيد المراجعة</p>
+            @if (d.oldestPending; as oldest) {
+              <p style="margin: var(--space-2) 0 0">
+                <a [routerLink]="['/authority', oldest.id]">{{ oldest.childName }}</a>
+                <span class="at-muted"> · </span>
+                <span dir="ltr">{{ oldest.reportNumber }}</span>
+                <span class="at-muted"> · مقدَّم في {{ oldest.createdAt | date: 'd MMMM y' }}</span>
+              </p>
+              <p class="at-small" style="margin: var(--space-1) 0 0">
+                {{ waiting(oldest.daysWaiting) }}
+              </p>
+            } @else {
+              <p class="at-muted" style="margin: var(--space-2) 0 0">لا يوجد بلاغ قيد المراجعة الآن.</p>
+            }
+          </div>
+          <a class="at-btn at-btn--outline" routerLink="/authority">فتح قائمة البلاغات</a>
+        </div>
+      </div>
+
+      <div class="at-card" style="margin-top: var(--space-6)">
+        <h2 class="at-head" style="font-size: 18px; margin: 0 0 var(--space-2)">البلاغات في الأسابيع الثمانية الأخيرة</h2>
+        <p class="at-small" style="margin: 0 0 var(--space-6)">الأسبوع يبدأ السبت. أعلى عمود = {{ weekPeak() }} بلاغًا.</p>
+
+        <div class="at-bars" role="img" aria-label="عدد البلاغات في كل أسبوع">
+          @for (week of d.weekly; track week.weekStart) {
+            <div class="at-bar" [attr.title]="week.total + ' بلاغًا: ' + week.missing + ' مفقود و' + week.found + ' معثور عليه'">
+              <span class="at-bar__count">{{ week.total }}</span>
+              <div class="at-bar__track">
+                @if (week.total > 0) {
+                  <div class="at-bar__stack" [style.height.%]="barHeight(week)">
+                    <div class="at-bar__seg at-bar__seg--missing" [style.height.%]="missingShare(week)"></div>
+                    <div class="at-bar__seg at-bar__seg--found"></div>
+                  </div>
+                } @else {
+                  <div class="at-bar__empty" aria-hidden="true"></div>
+                }
+              </div>
+              <span class="at-bar__label">{{ week.weekStart | date: 'd MMM' }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="at-legend">
+          <span><i class="at-legend__dot at-legend__dot--missing"></i> طفل مفقود</span>
+          <span><i class="at-legend__dot at-legend__dot--found"></i> طفل معثور عليه</span>
+        </div>
+      </div>
+
+      <div class="at-card" style="margin-top: var(--space-6)">
+        <h2 class="at-head" style="font-size: 18px; margin: 0 0 var(--space-2)">البلاغات حسب المحافظة</h2>
+        <p class="at-small" style="margin: 0 0 var(--space-4)">
+          إجمالي {{ d.totalReports }} بلاغًا: {{ d.totalMissing }} مفقود، و{{ d.totalFound }} معثور عليه.
+        </p>
+
+        <table class="at-table">
+          <thead>
+            <tr>
+              <th>المحافظة</th>
+              <th>طفل مفقود</th>
+              <th>طفل معثور عليه</th>
+              <th>قيد المراجعة</th>
+              <th>الإجمالي</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of governorates(); track row.governorate) {
+              <tr>
+                <td>
+                  <a [routerLink]="['/authority']" [queryParams]="{ governorate: row.governorate }">{{ row.governorate }}</a>
+                </td>
+                <td>{{ row.missing }}</td>
+                <td>{{ row.found }}</td>
+                <td>{{ row.pending }}</td>
+                <td>
+                  <div class="at-row" style="gap: var(--space-3); align-items: center">
+                    <span style="min-width: 2.5ch">{{ row.total }}</span>
+                    <span class="at-meter" style="flex: 1">
+                      <span class="at-meter__fill" [style.width.%]="meterWidth(row)" style="display: block"></span>
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>
