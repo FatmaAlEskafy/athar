@@ -154,6 +154,7 @@ export interface QueueQuery {
   search?: string;
   status?: ReportStatus | '';
   type?: ReportType | '';
+  governorate?: string;
   page?: number;
   pageSize?: number;
 }

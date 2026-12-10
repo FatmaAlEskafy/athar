@@ -70,6 +70,7 @@ export class ReportService {
     if (query.search) params = params.set('search', query.search);
     if (query.status) params = params.set('status', query.status);
     if (query.type) params = params.set('type', query.type);
+    if (query.governorate) params = params.set('governorate', query.governorate);
 
     params = params.set('page', query.page ?? 1).set('pageSize', query.pageSize ?? 10);
 

@@ -39,6 +39,44 @@
       </div>
     }
 
+    <div class="at-card" style="margin-bottom: var(--space-6)">
+      <div class="at-row" style="justify-content: space-between; align-items: baseline; gap: var(--space-4); flex-wrap: wrap">
+        <h2 class="at-head" style="font-size: 18px; margin: 0">البلاغات على الخريطة</h2>
+        <p class="at-small" style="margin: 0">اضغط على محافظة لتصفية القائمة. الخريطة على مستوى المحافظة فقط.</p>
+      </div>
+
+      <div class="at-map__split">
+        <app-governorate-map
+          [counts]="mapCounts()"
+          [selected]="governorate() || null"
+          (picked)="onPickGovernorate($event)"
+        />
+
+        <div class="at-map__side">
+          <p class="at-small" style="margin: 0 0 var(--space-3)">أكثر المحافظات بلاغات</p>
+          @if (topGovernorates().length === 0) {
+            <p class="at-muted" style="margin: 0">لا توجد بلاغات بعد.</p>
+          } @else {
+            <ul class="at-map__list">
+              @for (row of topGovernorates(); track row.governorate) {
+                <li>
+                  <button
+                    type="button"
+                    class="at-map__pick"
+                    [class.is-selected]="governorate() === row.governorate"
+                    (click)="onPickGovernorate(row.governorate)"
+                  >
+                    <span>{{ row.governorate }}</span>
+                    <span class="at-map__count">{{ row.total }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    </div>
+
     <form class="at-toolbar" (ngSubmit)="apply()" novalidate>
       <label class="at-field" style="margin-bottom: 0">
         <span class="at-label">بحث</span>
@@ -65,8 +103,21 @@
         </select>
       </label>
 
+      <label class="at-field" style="margin-bottom: 0">
+        <span class="at-label">المحافظة</span>
+        <select class="at-input" [value]="governorate()" (change)="onGovernorate($event)">
+          <option value="">كل المحافظات</option>
+          @for (name of governorates; track name) {
+            <option [value]="name">{{ name }}</option>
+          }
+        </select>
+      </label>
+
       <div class="at-row">
         <button class="at-btn at-btn--navy" type="submit">تطبيق</button>
+        @if (governorate()) {
+          <button class="at-btn at-btn--ghost" type="button" (click)="clearGovernorate()">إلغاء تصفية المحافظة</button>
+        }
       </div>
     </form>
 
@@ -78,6 +129,9 @@
       <p class="at-muted" style="margin-top: var(--space-6)">جارٍ التحميل…</p>
     } @else if (result(); as data) {
       <p class="at-small" style="margin: var(--space-6) 0 var(--space-3)">
+        @if (governorate()) {
+          <span class="at-chip">{{ governorate() }}</span>
+        }
         {{ data.totalCount }} بلاغ · صفحة {{ data.page }} من {{ data.totalPages || 1 }}
       </p>
 

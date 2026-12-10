@@ -60,6 +60,14 @@
      blue on the dark one, so a bar never disappears into the card. */
   --chart-missing: #0b1f3a;
 
+  /* Map shades, from no reports to the busiest governorate. */
+  --map-0: #eef2f7;
+  --map-1: #cfdcec;
+  --map-2: #9fb9d8;
+  --map-3: #5b83b3;
+  --map-4: #0b1f3a;
+  --map-line: #ffffff;
+
   /* Shape */
   --radius-sm: 10px;
   --radius-md: 16px;
@@ -146,6 +154,12 @@
   --shadow-panel: 0 2px 6px rgba(0, 0, 0, 0.4), 0 18px 48px rgba(0, 0, 0, 0.45);
   --shadow-hover: 0 6px 18px rgba(0, 0, 0, 0.5);
   --chart-missing: #7aa2d4;
+  --map-0: #1a2333;
+  --map-1: #26364e;
+  --map-2: #3a5a86;
+  --map-3: #6b95c9;
+  --map-4: #b8d3f2;
+  --map-line: #0c121c;
 
 }
 
@@ -1084,6 +1098,135 @@ textarea.at-input {
 .at-legend__dot--found {
   background: var(--beige);
 }
+
+/* ---------- Governorate map ---------- */
+
+.at-map__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: center;
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 900px) {
+  .at-map__split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.at-map__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.at-map__pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.at-map__pick:hover {
+  border-color: var(--beige);
+}
+
+.at-map__pick.is-selected {
+  border-color: var(--beige);
+  background: var(--gold-tint);
+}
+
+.at-map__count {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-text);
+}
+
+.at-map {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.at-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.at-map__gov {
+  fill: var(--map-0);
+  stroke: var(--map-line);
+  stroke-width: 1.5;
+  cursor: pointer;
+  transition: fill 120ms ease, opacity 120ms ease;
+}
+
+.at-map__gov:hover,
+.at-map__gov:focus-visible {
+  opacity: 0.82;
+  outline: none;
+}
+
+.at-map__gov:focus-visible {
+  stroke: var(--beige);
+  stroke-width: 3;
+}
+
+.at-map__gov--1 { fill: var(--map-1); }
+.at-map__gov--2 { fill: var(--map-2); }
+.at-map__gov--3 { fill: var(--map-3); }
+.at-map__gov--4 { fill: var(--map-4); }
+
+.at-map__gov.is-selected {
+  stroke: var(--beige);
+  stroke-width: 3;
+}
+
+.at-map__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.at-map__key {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.at-map__swatch {
+  display: inline-block;
+  width: 18px;
+  height: 12px;
+  border-radius: 2px;
+  margin-inline-end: 6px;
+  vertical-align: -1px;
+  box-shadow: inset 0 0 0 1px var(--card-line);
+}
+
+.at-map__swatch--0 { background: var(--map-0); }
+.at-map__swatch--1 { background: var(--map-1); margin-inline-end: 0; }
+.at-map__swatch--2 { background: var(--map-2); margin-inline-end: 0; }
+.at-map__swatch--3 { background: var(--map-3); margin-inline-end: 0; }
+.at-map__swatch--4 { background: var(--map-4); margin-inline-end: 6px; }
 
 /* ---------- Pager ---------- */
 

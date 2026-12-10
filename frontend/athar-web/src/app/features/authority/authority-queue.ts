@@ -1,24 +1,42 @@
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { STATUS_LABELS, TYPE_LABELS } from '../../core/constants';
-import { PagedResult, ReportDto, ReportStats, ReportStatus, ReportType } from '../../core/models/report.models';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { GOVERNORATES, STATUS_LABELS, TYPE_LABELS } from '../../core/constants';
+import { GovernorateInsight, PagedResult, ReportDto, ReportStats, ReportStatus, ReportType } from '../../core/models/report.models';
 import { ReportService } from '../../core/services/report.service';
+import { GovernorateMap } from './governorate-map';
 
 @Component({
   selector: 'app-authority-queue',
-  imports: [RouterLink, DatePipe, FormsModule],
+  imports: [RouterLink, DatePipe, FormsModule, GovernorateMap],
   templateUrl: './authority-queue.html'
 })
 export class AuthorityQueue implements OnInit {
   private readonly reports = inject(ReportService);
+  private readonly route = inject(ActivatedRoute);
+
+  protected readonly governorates = GOVERNORATES;
 
   protected readonly stats = signal<ReportStats | null>(null);
   protected readonly result = signal<PagedResult<ReportDto> | null>(null);
-  protected readonly status = signal<ReportStatus | ''>('Pending');
+  // A link from the dashboard names a governorate and means "show me that governorate",
+  // so it opens on every status there rather than the default pending-only queue.
+  protected readonly status = signal<ReportStatus | ''>(
+    this.route.snapshot.queryParamMap.get('governorate') ? '' : 'Pending'
+  );
   protected readonly type = signal<ReportType | ''>('');
   protected readonly search = signal('');
+  protected readonly governorate = signal(this.route.snapshot.queryParamMap.get('governorate') ?? '');
+  protected readonly mapCounts = signal<GovernorateInsight[]>([]);
+
+  /** The five busiest governorates, as text next to the map and as another way to filter. */
+  protected readonly topGovernorates = computed(() =>
+    [...this.mapCounts()]
+      .filter((row) => row.total > 0)
+      .sort((a, b) => b.total - a.total)
+      .slice(0, 5)
+  );
   protected readonly page = signal(1);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
@@ -28,6 +46,32 @@ export class AuthorityQueue implements OnInit {
 
   ngOnInit(): void {
     this.loadStats();
+    this.loadMap();
+    this.load();
+  }
+
+  /** Counts per governorate for the map, which is also how the map shades each shape. */
+  protected loadMap(): void {
+    this.reports.getInsights().subscribe({
+      next: (value) => this.mapCounts.set(value.governorates),
+      error: () => this.mapCounts.set([])
+    });
+  }
+
+  /** A click on the map filters the list; clicking the same governorate again clears it. */
+  protected onPickGovernorate(name: string | null): void {
+    this.governorate.set(name ?? '');
+    this.page.set(1);
+    this.load();
+  }
+
+  protected onGovernorate(event: Event): void {
+    this.governorate.set((event.target as HTMLSelectElement).value);
+  }
+
+  protected clearGovernorate(): void {
+    this.governorate.set('');
+    this.page.set(1);
     this.load();
   }
 
@@ -47,6 +91,7 @@ export class AuthorityQueue implements OnInit {
         search: this.search().trim() || undefined,
         status: this.status(),
         type: this.type(),
+        governorate: this.governorate() || undefined,
         page: this.page(),
         pageSize: 10
       })

@@ -1,0 +1,23 @@
+<div class="at-map">
+  <svg [attr.viewBox]="viewBox" role="group" aria-label="خريطة محافظات مصر وعدد البلاغات في كل محافظة">
+    @for (shape of shapes; track shape.name) {
+      <path
+        [attr.d]="shape.path"
+        [attr.class]="'at-map__gov at-map__gov--' + level(shape.name) + (isSelected(shape.name) ? ' is-selected' : '')"
+        tabindex="0"
+        role="button"
+        [attr.aria-pressed]="isSelected(shape.name)"
+        [attr.aria-label]="label(shape.name)"
+        (click)="pick(shape.name)"
+        (keydown)="onKey($event, shape.name)"
+      >
+        <title>{{ label(shape.name) }}</title>
+      </path>
+    }
+  </svg>
+</div>
+
+<div class="at-map__legend">
+  <span class="at-map__key"><i class="at-map__swatch at-map__swatch--0"></i><span>لا بلاغات</span></span>
+  <span class="at-map__key"><i class="at-map__swatch at-map__swatch--1"></i><i class="at-map__swatch at-map__swatch--2"></i><i class="at-map__swatch at-map__swatch--3"></i><i class="at-map__swatch at-map__swatch--4"></i><span>من الأقل إلى الأكثر</span></span>
+</div>
