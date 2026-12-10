@@ -54,20 +54,6 @@ import { AuthService } from '../../core/services/auth.service';
               {{ saving() ? 'جارٍ الدخول…' : 'تسجيل الدخول' }}
             </button>
           </form>
-
-          <div class="at-notice" style="margin-top: var(--space-6); display: block">
-            <p style="font-weight: 600; color: var(--navy); margin-bottom: var(--space-2)">
-              حسابات تجريبية للعرض
-            </p>
-            <p class="at-small"><span>الجهة المختصة:</span> <span dir="ltr">authority&#64;athar.local / Authority&#64;123</span></p>
-            <p class="at-small"><span>المدير:</span> <span dir="ltr">admin&#64;athar.local / Admin&#64;123</span></p>
-            <p class="at-small"><span>مبلّغ:</span> <span dir="ltr">reporter&#64;athar.local / Reporter&#64;123</span></p>
-            <div class="at-row" style="margin-top: var(--space-3)">
-              <button class="at-btn at-btn--outline" type="button" (click)="fill('authority@athar.local', 'Authority@123')">
-                استخدام حساب الجهة المختصة
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -86,10 +72,6 @@ export class Login {
 
   protected readonly error = signal<string | null>(null);
   protected readonly saving = signal(false);
-
-  protected fill(email: string, password: string): void {
-    this.form.setValue({ email, password });
-  }
 
   protected submit(): void {
     if (this.form.invalid) {
