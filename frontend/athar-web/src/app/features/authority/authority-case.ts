@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { GENDER_LABELS, STATUS_LABELS, TYPE_LABELS } from '../../core/constants';
@@ -24,6 +24,20 @@ export class AuthorityCase implements OnInit {
   protected readonly busy = signal(false);
   protected readonly actionError = signal<string | null>(null);
   protected readonly actionDone = signal<string | null>(null);
+
+  /** Approve and reject are the decision on a report that is still in the queue. */
+  protected readonly canReview = computed(() => this.report()?.status === 'Pending');
+
+  /** Closing a case only makes sense once it is approved and published. */
+  protected readonly canResolve = computed(() => {
+    const status = this.report()?.status;
+    return status === 'Approved' || status === 'Matched';
+  });
+
+  protected readonly canReopen = computed(() => {
+    const status = this.report()?.status;
+    return !!status && status !== 'Pending';
+  });
 
   protected readonly genderLabels = GENDER_LABELS;
   protected readonly statusLabels = STATUS_LABELS;
@@ -72,6 +86,31 @@ export class AuthorityCase implements OnInit {
 
   protected resolve(): void {
     this.run(this.reports.resolve(this.id, this.note().trim() || null), 'تم إغلاق الحالة.');
+  }
+
+  protected reopen(): void {
+    if (!this.note().trim()) {
+      this.actionError.set('اكتب سبب إعادة فتح البلاغ.');
+      return;
+    }
+
+    this.run(this.reports.reopen(this.id, this.note().trim()), 'تم إعادة فتح البلاغ، ورجع قيد المراجعة.');
+  }
+
+  /** One line that says what this status means and what the authority can do next. */
+  protected actionHint(): string {
+    switch (this.report()?.status) {
+      case 'Approved':
+        return 'البلاغ معتمد وظاهر في قائمة الأطفال المفقودين. لو تم العثور على الطفل، اقفل الحالة.';
+      case 'Matched':
+        return 'فيه تطابق محتمل مع حالة تانية. اقفل الحالة لما تتأكد.';
+      case 'Rejected':
+        return 'البلاغ مرفوض ومش ظاهر للعامة. تقدر تعيد فتحه لو اتضح إن الرفض غلط.';
+      case 'Resolved':
+        return 'الحالة مقفولة بعد العثور على الطفل. تقدر تعيد فتحها لو ظهرت معلومات جديدة.';
+      default:
+        return 'البلاغ قيد المراجعة. اعتمده لينشر للعامة، أو ارفضه بسبب واضح.';
+    }
   }
 
   protected onNote(event: Event): void {

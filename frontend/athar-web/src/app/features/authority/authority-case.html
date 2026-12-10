@@ -71,7 +71,7 @@
             <h3 style="margin-bottom: var(--space-3)">إجراء المراجعة</h3>
 
             <label class="at-field">
-              <span class="at-label">ملاحظة <span class="at-opt">(مطلوبة عند الرفض)</span></span>
+              <span class="at-label">ملاحظة <span class="at-opt">(مطلوبة عند الرفض أو إعادة الفتح)</span></span>
               <textarea class="at-input" [value]="note()" (input)="onNote($event)" placeholder="سبب القرار أو ملاحظة للملف"></textarea>
             </label>
 
@@ -84,10 +84,21 @@
             }
 
             <div class="at-row">
-              <button class="at-btn at-btn--primary" type="button" [disabled]="busy()" (click)="approve()">اعتماد البلاغ</button>
-              <button class="at-btn at-btn--outline" type="button" [disabled]="busy()" (click)="reject()">رفض البلاغ</button>
-              <button class="at-btn at-btn--navy" type="button" [disabled]="busy()" (click)="resolve()">تم العثور · إغلاق الحالة</button>
+              @if (canReview()) {
+                <button class="at-btn at-btn--primary" type="button" [disabled]="busy()" (click)="approve()">اعتماد البلاغ</button>
+                <button class="at-btn at-btn--outline" type="button" [disabled]="busy()" (click)="reject()">رفض البلاغ</button>
+              }
+
+              @if (canResolve()) {
+                <button class="at-btn at-btn--navy" type="button" [disabled]="busy()" (click)="resolve()">تم العثور · إغلاق الحالة</button>
+              }
+
+              @if (canReopen()) {
+                <button class="at-btn at-btn--outline" type="button" [disabled]="busy()" (click)="reopen()">إعادة فتح البلاغ</button>
+              }
             </div>
+
+            <p class="at-small at-muted" style="margin-top: var(--space-3)">{{ actionHint() }}</p>
           </div>
         </div>
 

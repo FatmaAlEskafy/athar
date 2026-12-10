@@ -170,9 +170,10 @@ Base URL `http://localhost:5225`. All responses are JSON. Enums travel as string
 | `GET` | `/api/reports/{id}` | One report, including reporter contact details |
 | `GET` | `/api/reports/stats` | Counts per status |
 | `GET` | `/api/reports/{id}/matches` | Ranked match candidates with score and reasons |
-| `POST` | `/api/reports/{id}/approve` | Body `{ "note": "..." }` |
-| `POST` | `/api/reports/{id}/reject` | Body `{ "note": "..." }` — the note is required |
-| `POST` | `/api/reports/{id}/resolve` | Body `{ "note": "..." }` — closes the case |
+| `POST` | `/api/reports/{id}/approve` | Body `{ "note": "..." }` — only on a `Pending` report |
+| `POST` | `/api/reports/{id}/reject` | Body `{ "note": "..." }` — the note is required, and only on a `Pending` report |
+| `POST` | `/api/reports/{id}/resolve` | Body `{ "note": "..." }` — closes an approved case |
+| `POST` | `/api/reports/{id}/reopen` | Body `{ "note": "..." }` — the note is required; returns a decided report to `Pending` |
 | `GET` | `/api/auth/me` | The signed-in user |
 
 Photos are stored on disk under `backend/Athar.Api/wwwroot/uploads` and served from `/uploads/<file>`.
@@ -190,6 +191,11 @@ generic site card.
 
 `Pending` (قيد المراجعة) → `Approved` (معتمد) → `Matched` (مطابقة محتملة) → `Resolved` (تم العثور).
 `Rejected` (مرفوض) is the other outcome of review and always carries a reason.
+
+Approve and reject are the decision on a report that is still `Pending`, and nothing else: a report
+that already has a decision cannot be flipped by pressing them again, so a published case cannot be
+taken off the site by a stray click. Changing a decision is its own action, `reopen`, which needs a
+reason and puts the report back in the queue as `Pending`.
 
 ---
 

@@ -17,6 +17,7 @@ public interface IReportService
     Task<ReportDto> ApproveAsync(int id, int userId, ReviewRequest request, CancellationToken ct = default);
     Task<ReportDto> RejectAsync(int id, int userId, ReviewRequest request, CancellationToken ct = default);
     Task<ReportDto> ResolveAsync(int id, int userId, ReviewRequest request, CancellationToken ct = default);
+    Task<ReportDto> ReopenAsync(int id, int userId, ReviewRequest request, CancellationToken ct = default);
     Task<List<MatchCandidateDto>> GetMatchesAsync(int id, CancellationToken ct = default);
     Task<ReportStatsDto> GetStatsAsync(CancellationToken ct = default);
     Task<TrackedReportDto> TrackAsync(string reportNumber, string phone, CancellationToken ct = default);
@@ -26,6 +27,9 @@ public class ReportService : IReportService
 {
     /// <summary>How many photos one report may carry.</summary>
     public const int MaxPhotos = 3;
+
+    private const string AlreadyDecidedMessage =
+        "البلاغ ده تمت مراجعته بالفعل. لو محتاج تغيّر القرار، استخدم «إعادة فتح البلاغ» واكتب السبب.";
 
     private readonly AppDbContext _db;
     private readonly IFileStorageService _files;
@@ -191,9 +195,11 @@ public class ReportService : IReportService
     {
         var report = await GetEntityAsync(id, ct);
 
-        if (report.Status == ReportStatus.Rejected)
+        // Approve and reject are the decision on a new report. A report that already has a
+        // decision is changed through reopen, on purpose, with a reason.
+        if (report.Status != ReportStatus.Pending)
         {
-            throw AppException.BadRequest("لا يمكن اعتماد بلاغ مرفوض.");
+            throw AppException.BadRequest(AlreadyDecidedMessage);
         }
 
         report.Status = ReportStatus.Approved;
@@ -215,6 +221,11 @@ public class ReportService : IReportService
         }
 
         var report = await GetEntityAsync(id, ct);
+
+        if (report.Status != ReportStatus.Pending)
+        {
+            throw AppException.BadRequest(AlreadyDecidedMessage);
+        }
 
         report.Status = ReportStatus.Rejected;
         report.ReviewNote = request.Note.Trim();
@@ -240,6 +251,35 @@ public class ReportService : IReportService
         report.ReviewNote = string.IsNullOrWhiteSpace(request.Note) ? report.ReviewNote : request.Note.Trim();
         report.ReviewedAt = DateTime.UtcNow;
         report.ReviewedByUserId = userId;
+        report.UpdatedAt = DateTime.UtcNow;
+
+        await _db.SaveChangesAsync(ct);
+
+        return ReportMapper.ToDto(report, includeReporter: true);
+    }
+
+    /// <summary>
+    /// Undoes a decision and puts the report back in the queue. Explicit, with a reason, so a
+    /// published case cannot be taken down (or a closed one reopened) by a stray click.
+    /// </summary>
+    public async Task<ReportDto> ReopenAsync(int id, int userId, ReviewRequest request, CancellationToken ct = default)
+    {
+        var report = await GetEntityAsync(id, ct);
+
+        if (report.Status == ReportStatus.Pending)
+        {
+            throw AppException.BadRequest("البلاغ قيد المراجعة بالفعل.");
+        }
+
+        if (string.IsNullOrWhiteSpace(request.Note))
+        {
+            throw AppException.BadRequest("اكتب سبب إعادة فتح البلاغ.");
+        }
+
+        report.Status = ReportStatus.Pending;
+        report.ReviewNote = request.Note.Trim();
+        report.ReviewedAt = null;
+        report.ReviewedByUserId = null;
         report.UpdatedAt = DateTime.UtcNow;
 
         await _db.SaveChangesAsync(ct);

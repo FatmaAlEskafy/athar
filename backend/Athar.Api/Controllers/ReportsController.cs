@@ -105,6 +105,14 @@ public class ReportsController : ControllerBase
         return Ok(await _reports.RejectAsync(id, CurrentUserId, request, ct));
     }
 
+    /// <summary>Undoes a decision and returns the report to the review queue. A reason is required.</summary>
+    [HttpPost("{id:int}/reopen")]
+    [Authorize(Roles = AuthorityRoles)]
+    public async Task<ActionResult<ReportDto>> Reopen(int id, [FromBody] ReviewRequest request, CancellationToken ct)
+    {
+        return Ok(await _reports.ReopenAsync(id, CurrentUserId, request, ct));
+    }
+
     [HttpPost("{id:int}/resolve")]
     [Authorize(Roles = AuthorityRoles)]
     public async Task<ActionResult<ReportDto>> Resolve(int id, [FromBody] ReviewRequest request, CancellationToken ct)
