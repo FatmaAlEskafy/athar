@@ -1099,6 +1099,46 @@ textarea.at-input {
   background: var(--beige);
 }
 
+/* ---------- Decision notice (track page) ---------- */
+
+.at-decision {
+  border: 1px solid var(--card-line);
+  border-inline-start: 4px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--cream-panel);
+  padding: var(--space-4) var(--space-5);
+}
+
+.at-decision--approved {
+  border-inline-start-color: var(--status-found-dot);
+  background: var(--status-found-bg);
+}
+
+.at-decision--rejected {
+  border-inline-start-color: var(--error);
+  background: var(--error-bg);
+}
+
+.at-decision__label {
+  margin: 0 0 var(--space-1);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+}
+
+.at-decision__title {
+  margin: 0 0 var(--space-1);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.at-decision__note {
+  font-weight: 700;
+  color: var(--ink);
+}
+
 /* ---------- Governorate map ---------- */
 
 .at-map__split {

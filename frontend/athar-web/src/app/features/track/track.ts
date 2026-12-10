@@ -55,6 +55,41 @@ export class Track {
     }
   }
 
+  /**
+   * The decision as a person reads it: what the authority decided, and what it means for them.
+   * Pending has no decision yet, so the page shows a waiting line instead.
+   */
+  protected decisionOf(status: ReportStatus): { title: string; next: string; tone: 'approved' | 'rejected' } | null {
+    switch (status) {
+      case 'Approved':
+        return {
+          tone: 'approved',
+          title: 'البلاغ معتمد.',
+          next: 'البلاغ ظاهر الآن في قائمة الأطفال المفقودين على الموقع، وممكن حد يتعرف على الطفل من الصورة.',
+        };
+      case 'Rejected':
+        return {
+          tone: 'rejected',
+          title: 'البلاغ مرفوض.',
+          next: 'لو عندك بيانات ناقصة أو تصحيح، اتصل بالجهة المختصة أو اتصل بالشرطة على 122.',
+        };
+      case 'Matched':
+        return {
+          tone: 'approved',
+          title: 'فيه تطابق مع حالة طفل معثور عليه.',
+          next: 'الجهة المختصة بتتحقق من التطابق وبتتواصل معاك.',
+        };
+      case 'Resolved':
+        return {
+          tone: 'approved',
+          title: 'تم العثور على الطفل.',
+          next: 'الحالة اتقفلت. شكرًا لكل اللي ساعد.',
+        };
+      default:
+        return null;
+    }
+  }
+
   protected submit(): void {
     this.error.set(null);
     this.result.set(null);

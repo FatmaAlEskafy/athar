@@ -65,10 +65,31 @@
             <h3 style="margin-bottom: var(--space-2)">{{ report.childName }}</h3>
             <p class="at-muted" style="margin-bottom: var(--space-4)">{{ statusMessage(report.status) }}</p>
 
-            @if (report.status === 'Rejected' && report.reviewNote) {
-              <div class="at-notice at-notice--error" style="margin-bottom: var(--space-4)">
+            @if (decisionOf(report.status); as decision) {
+              <div
+                class="at-decision"
+                [class.at-decision--approved]="decision.tone === 'approved'"
+                [class.at-decision--rejected]="decision.tone === 'rejected'"
+                style="margin-bottom: var(--space-4)"
+              >
+                <p class="at-decision__label">قرار الجهة المختصة</p>
+                <p class="at-decision__title">{{ decision.title }}</p>
+                @if (report.reviewedAt) {
+                  <p class="at-small" style="margin: 0">
+                    تاريخ القرار: {{ report.reviewedAt | date: 'd MMMM y' }}
+                  </p>
+                }
+                @if (report.reviewNote) {
+                  <p style="margin: var(--space-2) 0 0">
+                    <span class="at-decision__note">ملاحظة الجهة: </span>{{ report.reviewNote }}
+                  </p>
+                }
+                <p class="at-small" style="margin: var(--space-2) 0 0">{{ decision.next }}</p>
+              </div>
+            } @else {
+              <div class="at-notice" style="margin-bottom: var(--space-4)">
                 <span aria-hidden="true">•</span>
-                <span>سبب الرفض: {{ report.reviewNote }}</span>
+                <span>لسه مفيش قرار من الجهة المختصة على البلاغ ده. هتشوف القرار هنا أول ما يصدر.</span>
               </div>
             }
 
