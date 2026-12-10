@@ -101,6 +101,26 @@ public class ReportDto
     public string? ReporterRelation { get; set; }
 }
 
+/// <summary>
+/// The only shape the public endpoints return. Built field by field from an allowlist, so
+/// nothing private (reporter details, area, time, description, clothing, report number,
+/// review note) can leak if a field is added to <see cref="ReportDto"/> later.
+/// </summary>
+public class PublicReportDto
+{
+    /// <summary>Opaque id for public links. Never the database id.</summary>
+    public string PublicId { get; set; } = string.Empty;
+    public string ChildName { get; set; } = string.Empty;
+    public int? Age { get; set; }
+    public string Governorate { get; set; } = string.Empty;
+
+    /// <summary>The date the child went missing ("مفقود منذ").</summary>
+    public DateTime IncidentDate { get; set; }
+
+    public string? PhotoUrl { get; set; }
+    public ReportStatus Status { get; set; }
+}
+
 public class ReviewRequest
 {
     [StringLength(1000, ErrorMessage = "الملاحظة لازم تكون أقل من 1000 حرف.")]

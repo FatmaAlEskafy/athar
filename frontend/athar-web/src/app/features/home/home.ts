@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ReportDto } from '../../core/models/report.models';
+import { PublicReportDto } from '../../core/models/report.models';
 import { ReportService } from '../../core/services/report.service';
 
 @Component({
@@ -13,7 +13,7 @@ export class Home implements OnInit {
   private readonly reports = inject(ReportService);
 
   protected readonly isEnglish = signal(false);
-  protected readonly cases = signal<ReportDto[]>([]);
+  protected readonly cases = signal<PublicReportDto[]>([]);
   protected readonly totalCases = signal(0);
   protected readonly loading = signal(true);
 
@@ -28,7 +28,7 @@ export class Home implements OnInit {
     });
   }
 
-  protected photo(report: ReportDto): string | null {
+  protected photo(report: PublicReportDto): string | null {
     return this.reports.photoUrl(report);
   }
 

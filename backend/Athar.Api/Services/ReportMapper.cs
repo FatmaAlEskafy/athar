@@ -41,4 +41,29 @@ public static class ReportMapper
 
         return dto;
     }
+
+    /// <summary>
+    /// What anyone on the internet may see about an approved missing-child report:
+    /// name, age, governorate, the date the child went missing, and the photo. Nothing else.
+    /// </summary>
+    public static PublicReportDto ToPublicDto(Report report, IPublicIdCodec publicIds)
+    {
+        return new PublicReportDto
+        {
+            PublicId = publicIds.Encode(report.Id),
+            ChildName = report.ChildName,
+            Age = report.Age ?? (report.BirthYear is int year ? Math.Max(0, DateTime.UtcNow.Year - year) : null),
+            Governorate = report.Governorate,
+            IncidentDate = report.IncidentDate,
+            PhotoUrl = PhotoUrl(report),
+            Status = report.Status
+        };
+    }
+
+    private static string? PhotoUrl(Report report)
+    {
+        return string.IsNullOrWhiteSpace(report.PhotoPath)
+            ? null
+            : "/" + report.PhotoPath.Replace('\\', '/');
+    }
 }

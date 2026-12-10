@@ -5,6 +5,7 @@ import { environment } from '../../../environments/environment';
 import {
   MatchCandidate,
   PagedResult,
+  PublicReportDto,
   PublicReportQuery,
   QueueQuery,
   ReportDto,
@@ -17,11 +18,11 @@ export class ReportService {
   private readonly url = `${environment.apiBaseUrl}/reports`;
 
   /** Turns the relative photo path the API returns into a full URL the browser can load. */
-  photoUrl(report: ReportDto): string | null {
+  photoUrl(report: { photoUrl?: string | null }): string | null {
     return report.photoUrl ? `${environment.apiOrigin}${report.photoUrl}` : null;
   }
 
-  getPublicReports(query: PublicReportQuery): Observable<PagedResult<ReportDto>> {
+  getPublicReports(query: PublicReportQuery): Observable<PagedResult<PublicReportDto>> {
     let params = new HttpParams();
 
     if (query.search) params = params.set('search', query.search);
@@ -32,11 +33,11 @@ export class ReportService {
 
     params = params.set('page', query.page ?? 1).set('pageSize', query.pageSize ?? 9);
 
-    return this.http.get<PagedResult<ReportDto>>(`${this.url}/public`, { params });
+    return this.http.get<PagedResult<PublicReportDto>>(`${this.url}/public`, { params });
   }
 
-  getPublicReport(id: number): Observable<ReportDto> {
-    return this.http.get<ReportDto>(`${this.url}/public/${id}`);
+  getPublicReport(publicId: string): Observable<PublicReportDto> {
+    return this.http.get<PublicReportDto>(`${this.url}/public/${encodeURIComponent(publicId)}`);
   }
 
   createReport(form: FormData): Observable<ReportDto> {

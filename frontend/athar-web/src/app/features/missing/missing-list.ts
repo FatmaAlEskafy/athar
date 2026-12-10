@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GOVERNORATES } from '../../core/constants';
-import { Gender, PagedResult, ReportDto } from '../../core/models/report.models';
+import { Gender, PagedResult, PublicReportDto } from '../../core/models/report.models';
 import { ReportService } from '../../core/services/report.service';
 
 @Component({
@@ -18,7 +18,7 @@ export class MissingList implements OnInit {
   protected readonly governorate = signal('');
   protected readonly gender = signal<Gender | ''>('');
   protected readonly page = signal(1);
-  protected readonly result = signal<PagedResult<ReportDto> | null>(null);
+  protected readonly result = signal<PagedResult<PublicReportDto> | null>(null);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
 
@@ -80,7 +80,7 @@ export class MissingList implements OnInit {
     this.load();
   }
 
-  protected photo(report: ReportDto): string | null {
+  protected photo(report: PublicReportDto): string | null {
     return this.reports.photoUrl(report);
   }
 }

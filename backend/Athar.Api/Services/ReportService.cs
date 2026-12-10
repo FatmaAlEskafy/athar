@@ -9,8 +9,8 @@ namespace Athar.Api.Services;
 public interface IReportService
 {
     Task<ReportDto> CreateAsync(CreateReportRequest request, CancellationToken ct = default);
-    Task<PagedResult<ReportDto>> GetPublicPagedAsync(ReportQuery query, CancellationToken ct = default);
-    Task<ReportDto> GetPublicByIdAsync(int id, CancellationToken ct = default);
+    Task<PagedResult<PublicReportDto>> GetPublicPagedAsync(ReportQuery query, CancellationToken ct = default);
+    Task<PublicReportDto> GetPublicByIdAsync(string publicId, CancellationToken ct = default);
     Task<PagedResult<ReportDto>> GetPagedAsync(ReportQuery query, CancellationToken ct = default);
     Task<ReportDto> GetByIdAsync(int id, CancellationToken ct = default);
     Task<ReportDto> ApproveAsync(int id, int userId, ReviewRequest request, CancellationToken ct = default);
@@ -25,12 +25,14 @@ public class ReportService : IReportService
     private readonly AppDbContext _db;
     private readonly IFileStorageService _files;
     private readonly IMatchingService _matching;
+    private readonly IPublicIdCodec _publicIds;
 
-    public ReportService(AppDbContext db, IFileStorageService files, IMatchingService matching)
+    public ReportService(AppDbContext db, IFileStorageService files, IMatchingService matching, IPublicIdCodec publicIds)
     {
         _db = db;
         _files = files;
         _matching = matching;
+        _publicIds = publicIds;
     }
 
     public async Task<ReportDto> CreateAsync(CreateReportRequest request, CancellationToken ct = default)
@@ -83,7 +85,7 @@ public class ReportService : IReportService
         return ReportMapper.ToDto(report, includeReporter: true);
     }
 
-    public async Task<PagedResult<ReportDto>> GetPublicPagedAsync(ReportQuery query, CancellationToken ct = default)
+    public async Task<PagedResult<PublicReportDto>> GetPublicPagedAsync(ReportQuery query, CancellationToken ct = default)
     {
         // Only missing-child reports that the competent authority already approved.
         // Found-child reports are never public.
@@ -93,13 +95,35 @@ public class ReportService : IReportService
                             || r.Status == ReportStatus.Matched
                             || r.Status == ReportStatus.Resolved));
 
-        source = ApplyFilters(source, query);
+        // The public can search by the child's name only: searching the area, report number
+        // or description would reveal details that are not shown to the public.
+        source = ApplyFilters(source, query, publicSearch: true);
 
-        return await ToPagedResultAsync(source, query, includeReporter: false, ct);
+        var total = await source.CountAsync(ct);
+        var page = query.Page < 1 ? 1 : query.Page;
+
+        var items = await source
+            .OrderByDescending(r => r.CreatedAt)
+            .Skip((page - 1) * query.PageSize)
+            .Take(query.PageSize)
+            .ToListAsync(ct);
+
+        return new PagedResult<PublicReportDto>
+        {
+            Items = items.Select(r => ReportMapper.ToPublicDto(r, _publicIds)).ToList(),
+            Page = page,
+            PageSize = query.PageSize,
+            TotalCount = total
+        };
     }
 
-    public async Task<ReportDto> GetPublicByIdAsync(int id, CancellationToken ct = default)
+    public async Task<PublicReportDto> GetPublicByIdAsync(string publicId, CancellationToken ct = default)
     {
+        if (!_publicIds.TryDecode(publicId, out var id))
+        {
+            throw AppException.NotFound("هذا البلاغ غير متاح.");
+        }
+
         var report = await _db.Reports.AsNoTracking()
             .FirstOrDefaultAsync(r => r.Id == id
                                       && r.Type == ReportType.Missing
@@ -112,7 +136,7 @@ public class ReportService : IReportService
             throw AppException.NotFound("هذا البلاغ غير متاح.");
         }
 
-        return ReportMapper.ToDto(report, includeReporter: false);
+        return ReportMapper.ToPublicDto(report, _publicIds);
     }
 
     public async Task<PagedResult<ReportDto>> GetPagedAsync(ReportQuery query, CancellationToken ct = default)
@@ -233,9 +257,14 @@ public class ReportService : IReportService
                ?? throw AppException.NotFound("البلاغ غير موجود.");
     }
 
-    private static IQueryable<Report> ApplyFilters(IQueryable<Report> source, ReportQuery query)
+    private static IQueryable<Report> ApplyFilters(IQueryable<Report> source, ReportQuery query, bool publicSearch = false)
     {
-        if (!string.IsNullOrWhiteSpace(query.Search))
+        if (publicSearch && !string.IsNullOrWhiteSpace(query.Search))
+        {
+            var term = query.Search.Trim();
+            source = source.Where(r => EF.Functions.Like(r.ChildName, $"%{term}%"));
+        }
+        else if (!string.IsNullOrWhiteSpace(query.Search))
         {
             var term = query.Search.Trim();
 

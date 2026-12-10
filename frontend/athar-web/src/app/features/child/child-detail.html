@@ -40,9 +40,6 @@
           <div class="at-card">
             <div class="at-spread" style="margin-bottom: var(--space-4)">
               <span class="at-badge at-badge--missing">مفقود</span>
-              <span class="at-small" dir="ltr" style="font-variant-numeric: tabular-nums">
-                {{ item.reportNumber }}
-              </span>
             </div>
 
             <h2 style="font-size: 26px; margin-bottom: var(--space-4)">{{ item.childName }}</h2>
@@ -50,44 +47,18 @@
             <dl class="at-dl">
               <div>
                 <dt>العمر</dt>
-                <dd>{{ item.age ? item.age + ' سنة' : (item.birthYear ? 'سنة الميلاد ' + item.birthYear : 'غير محدد') }}</dd>
-              </div>
-              <div>
-                <dt>النوع</dt>
-                <dd>{{ genderLabels[item.gender] }}</dd>
+                <dd>{{ item.age != null ? item.age + ' سنة' : 'غير محدد' }}</dd>
               </div>
               <div>
                 <dt>المحافظة</dt>
                 <dd>{{ item.governorate }}</dd>
               </div>
               <div>
-                <dt>المنطقة</dt>
-                <dd>{{ item.area }}</dd>
-              </div>
-              <div>
-                <dt>تاريخ الواقعة</dt>
+                <dt>مفقود منذ</dt>
                 <dd>{{ item.incidentDate | date: 'd MMMM y' }}</dd>
-              </div>
-              <div>
-                <dt>الوقت</dt>
-                <dd>{{ item.incidentTime || 'غير محدد' }}</dd>
               </div>
             </dl>
           </div>
-
-          @if (item.description) {
-            <div class="at-card">
-              <h3 style="margin-bottom: var(--space-2)">الوصف</h3>
-              <p class="at-muted">{{ item.description }}</p>
-            </div>
-          }
-
-          @if (item.clothing) {
-            <div class="at-card">
-              <h3 style="margin-bottom: var(--space-2)">الملابس عند آخر ظهور</h3>
-              <p class="at-muted">{{ item.clothing }}</p>
-            </div>
-          }
 
           <div class="at-notice">
             <span aria-hidden="true">•</span>
