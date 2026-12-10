@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GOVERNORATES } from '../../core/constants';
@@ -7,7 +8,7 @@ import { ReportService } from '../../core/services/report.service';
 
 @Component({
   selector: 'app-missing-list',
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, FormsModule],
   templateUrl: './missing-list.html'
 })
 export class MissingList implements OnInit {

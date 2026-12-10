@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { STATUS_LABELS, TYPE_LABELS } from '../../core/constants';
@@ -7,7 +8,7 @@ import { ReportService } from '../../core/services/report.service';
 
 @Component({
   selector: 'app-authority-queue',
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, FormsModule],
   templateUrl: './authority-queue.html'
 })
 export class AuthorityQueue implements OnInit {
