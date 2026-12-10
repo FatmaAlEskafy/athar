@@ -8,7 +8,11 @@ public interface IFileStorageService
     void Delete(string? relativePath);
 }
 
-/// <summary>Stores report photos on disk under wwwroot/uploads and serves them back through the API host.</summary>
+/// <summary>
+/// Stores report photos on disk and serves them back through the API host at <c>/uploads</c>.
+/// The folder comes from <see cref="StoragePaths"/>: by default <c>wwwroot/uploads</c> inside the
+/// published site, so the photos survive a restart on a host with a persistent disk.
+/// </summary>
 public class FileStorageService : IFileStorageService
 {
     public const long MaxBytes = 5 * 1024 * 1024;
@@ -18,10 +22,9 @@ public class FileStorageService : IFileStorageService
 
     private readonly string _uploadFolder;
 
-    public FileStorageService(IWebHostEnvironment environment)
+    public FileStorageService(StoragePaths paths)
     {
-        var root = environment.WebRootPath ?? Path.Combine(environment.ContentRootPath, "wwwroot");
-        _uploadFolder = Path.Combine(root, "uploads");
+        _uploadFolder = paths.UploadsDirectory;
         Directory.CreateDirectory(_uploadFolder);
     }
 

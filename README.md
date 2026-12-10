@@ -53,13 +53,58 @@ npm start
 
 ### 3. Production build of the frontend
 
+The API serves the site itself, so a production build goes into the API's `wwwroot`:
+
 ```bat
 cd frontend\athar-web
 npm run build
+xcopy /E /Y /I dist\athar-web\browser ..\..\backend\Athar.Api\wwwroot
 ```
 
-Output goes to `frontend\athar-web\dist\athar-web`. If the API runs somewhere other than
-`http://localhost:5225`, edit `src/environments/environment.production.ts` before building.
+`npm run build` already uses `environment.production.ts`, where the API base is `/api` (same origin),
+so there is nothing to edit for a normal deployment. After the copy, run the API and open
+<http://localhost:5225>: the front end, the API and the photos all come from one process. The built
+files are committed in `backend/Athar.Api/wwwroot`, so a host that only builds the .NET project still
+gets the site.
+
+---
+
+## Deploy it (one site, one process)
+
+The project is deployable as it stands: one ASP.NET Core app serves the Angular bundle, the API,
+Swagger and the uploaded photos. The Angular output is already committed in
+`backend/Athar.Api/wwwroot`, so a host only has to build the .NET project.
+
+**Build command / project to publish:** `backend/Athar.Api/Athar.Api.csproj` (or `Athar.sln`).
+Framework: .NET 8. Hosting model: in-process IIS. The SDK writes `web.config` during publish.
+
+**Settings the host needs** (environment variables, not files):
+
+| Name | Required | Value |
+| --- | --- | --- |
+| `Jwt__Key` | **Yes** | Signing key, at least 32 characters. Long random text. Without it the app refuses to start in Production. |
+| `ASPNETCORE_ENVIRONMENT` | Recommended | `Production` |
+| `Storage__DataDirectory` | No | Folder for `athar.db`. Default: the published site folder. |
+| `Storage__UploadsPath` | No | Folder for the photos. Default: `wwwroot/uploads` in the published site. |
+| `ConnectionStrings__DefaultConnection` | No | Default `Data Source=athar.db`, anchored to the data directory. |
+| `Jwt__Issuer` / `Jwt__Audience` / `Jwt__ExpiryMinutes` | No | Already set in `appsettings.json`. |
+
+On the first start the app applies the EF Core migration, creates the SQLite file and seeds the demo
+accounts and reports. The startup log prints the environment and the resolved database, uploads and web
+root paths, so it is obvious where the data landed.
+
+**What a first deploy can still trip over**
+
+- **A missing `Jwt__Key`.** The app stops with a clear message instead of running with a public key.
+- **A `Jwt__Key` under 32 characters.** HS256 rejects it; the app stops at startup too.
+- **The site folder being rebuilt on every deploy.** `athar.db` and `wwwroot/uploads` live inside it by
+default. Point `Storage__DataDirectory` and `Storage__UploadsPath` at a folder outside the deploy
+target if the host wipes the site folder, otherwise a redeploy starts from an empty database.
+- **Free tiers that idle the app.** The first request after a pause is slow while the process starts.
+- **Google Fonts.** The page loads IBM Plex Sans Arabic from `fonts.googleapis.com`; offline or
+blocked networks fall back to the system Arabic font.
+- **HTTPS.** No `UseHttpsRedirection` and no forwarded-header setup: the host terminates TLS and serves
+plain HTTP to the app, which is what IIS in-process hosting expects.
 
 ---
 
@@ -174,9 +219,9 @@ athar/
 │     ├─ Services/         AuthService, TokenService, ReportService,
 │     │                    MatchingService, FileStorageService, ReportMapper
 │     ├─ Middleware/       ErrorHandlingMiddleware
-│     ├─ Common/           AppException, ApiError, CorsPolicies
+│     ├─ Common/           AppException, ApiError, CorsPolicies, StoragePaths
 │     ├─ Migrations/       EF Core migration (InitialCreate)
-│     ├─ wwwroot/uploads/  uploaded photos
+│     ├─ wwwroot/          the built Angular site (committed) + uploads/
 │     ├─ Program.cs
 │     └─ appsettings.json
 └─ frontend/
@@ -227,13 +272,14 @@ Honest list, so nothing looks finished that is not:
   is no screen to create another one, and public sign-up can only create reporters.
 - **Contact form does not send.** It says so on the page. No email integration.
 - **No email or SMS notifications** anywhere, by design: the copy rules forbid promising them.
-- **Photos are stored on local disk.** Fine for a demo; a real deployment needs object storage.
-- **No unit tests.** The Angular test target was removed (its vitest/jsdom peer set breaks
-  `npm install` on npm 10.9); nothing replaces it yet.
 - **`Matched` status is defined but no action sets it.** Approve and close are wired; marking a
   specific candidate as the match is not.
-- The JWT signing key in `appsettings.json` is a development placeholder and must be replaced before
-  any real deployment.
+- **Photos are written to the site folder by default.** Fine for a demo; a real deployment needs
+  object storage, or at least `Storage__UploadsPath` pointed at a persistent volume.
+- **The JWT signing key is not in the repository.** A host must supply `Jwt__Key`; the Development
+  fallback in `Models/JwtOptions.cs` only applies when `ASPNETCORE_ENVIRONMENT` is `Development`.
+- **No unit tests.** The Angular test target was removed (its vitest/jsdom peer set breaks
+  `npm install` on npm 10.9); nothing replaces it yet.
 
 ---
 
@@ -246,3 +292,5 @@ Honest list, so nothing looks finished that is not:
 - Review actions require the `Authority` or `Admin` role; the role is read from the token, not from
   the request body.
 - Uploads are checked by size, extension and content type, and stored under a generated file name.
+- The JWT signing key is read from configuration only. `appsettings.json` carries no key; a deployed
+  site takes `Jwt__Key` from its environment, and the app will not start in Production without it.

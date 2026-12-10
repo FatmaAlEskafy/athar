@@ -9,18 +9,54 @@ using Athar.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // ---------------------------------------------------------------------------
-// Database: SQLite, so the project runs with zero database setup.
+// Runtime storage: the SQLite file and the uploaded photos.
+// Both default to the folder the site is published to (the content root), so a
+// host with a persistent disk keeps them across restarts and redeploys. Neither
+// path is ever a temp folder unless the host overrides it that way.
+// ---------------------------------------------------------------------------
+var contentRoot = builder.Environment.ContentRootPath;
+var webRoot = builder.Environment.WebRootPath ?? Path.Combine(contentRoot, "wwwroot");
+
+var configuredDataDirectory = builder.Configuration["Storage:DataDirectory"];
+var dataDirectory = Path.GetFullPath(string.IsNullOrWhiteSpace(configuredDataDirectory)
+    ? contentRoot
+    : configuredDataDirectory);
+Directory.CreateDirectory(dataDirectory);
+
+var configuredUploadsDirectory = builder.Configuration["Storage:UploadsPath"];
+var uploadsDirectory = Path.GetFullPath(string.IsNullOrWhiteSpace(configuredUploadsDirectory)
+    ? Path.Combine(webRoot, "uploads")
+    : configuredUploadsDirectory);
+Directory.CreateDirectory(uploadsDirectory);
+
+// ---------------------------------------------------------------------------
+// Database: SQLite, so the project runs with zero database setup. A relative
+// file name in the connection string is anchored to the data directory above.
 // ---------------------------------------------------------------------------
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
                        ?? "Data Source=athar.db";
 
+var sqlite = new SqliteConnectionStringBuilder(connectionString);
+
+if (!Path.IsPathRooted(sqlite.DataSource) && !sqlite.DataSource.Equals(":memory:", StringComparison.OrdinalIgnoreCase))
+{
+    sqlite.DataSource = Path.Combine(dataDirectory, sqlite.DataSource);
+}
+
+connectionString = sqlite.ToString();
+
+var storagePaths = new StoragePaths(dataDirectory, uploadsDirectory, sqlite.DataSource);
+
+builder.Services.AddSingleton(storagePaths);
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));
 
 // ---------------------------------------------------------------------------
@@ -37,9 +73,41 @@ builder.Services.AddScoped<IReportService, ReportService>();
 
 // ---------------------------------------------------------------------------
 // JWT authentication
+// The signing key is not in the repository. On a host it must arrive as the
+// Jwt__Key environment variable; the Development fallback below only applies
+// when ASPNETCORE_ENVIRONMENT is Development.
 // ---------------------------------------------------------------------------
-var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
-                 ?? throw new InvalidOperationException("The 'Jwt' configuration section is missing.");
+builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
+
+var jwtKey = builder.Configuration["Jwt:Key"];
+
+if (string.IsNullOrWhiteSpace(jwtKey))
+{
+    if (!builder.Environment.IsDevelopment())
+    {
+        throw new InvalidOperationException(
+            "Jwt:Key is not configured. Set the Jwt__Key environment variable on the host " +
+            $"(at least {JwtOptions.MinimumKeyBytes} characters). The app refuses to start in the " +
+            $"'{builder.Environment.EnvironmentName}' environment without it.");
+    }
+
+    jwtKey = JwtOptions.DevelopmentFallbackKey;
+}
+
+if (Encoding.UTF8.GetByteCount(jwtKey) < JwtOptions.MinimumKeyBytes)
+{
+    throw new InvalidOperationException(
+        $"Jwt:Key must be at least {JwtOptions.MinimumKeyBytes} bytes for HS256 signing.");
+}
+
+builder.Services.PostConfigure<JwtOptions>(options => options.Key = jwtKey);
+
+var jwtOptions = new JwtOptions
+{
+    Key = jwtKey,
+    Issuer = builder.Configuration["Jwt:Issuer"] ?? "Athar.Api",
+    Audience = builder.Configuration["Jwt:Audience"] ?? "Athar.Web"
+};
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -60,7 +128,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthorization();
 
 // ---------------------------------------------------------------------------
-// CORS for the Angular dev server
+// CORS for the Angular dev server only.
+// The published site serves the front end from the API itself, so production
+// requests are same-origin and carry no Origin header: this policy never
+// engages there and nothing in production depends on it.
 // ---------------------------------------------------------------------------
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
                      ?? new[] { "http://localhost:4200" };
@@ -141,13 +212,59 @@ app.UseSwaggerUI(options =>
     options.RoutePrefix = "swagger";
 });
 
+// The Angular build lives in wwwroot; uploaded photos live in the storage folder
+// (wwwroot/uploads by default, or Storage:UploadsPath) and are served at /uploads.
 app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(uploadsDirectory),
+    RequestPath = "/uploads"
+});
+
 app.UseCors(CorsPolicies.AngularDev);
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-app.MapGet("/", () => Results.Redirect("/swagger"));
+
+// Everything the API and Swagger do not claim is handed to the Angular app, so
+// deep links such as /missing/7 reload correctly instead of returning 404.
+// Unknown /api paths still answer with JSON, never with index.html.
+app.MapFallback(async context =>
+{
+    if (context.Request.Path.StartsWithSegments("/api"))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        await context.Response.WriteAsJsonAsync(new ApiError
+        {
+            Status = StatusCodes.Status404NotFound,
+            Message = "المسار غير موجود.",
+            TraceId = context.TraceIdentifier
+        });
+
+        return;
+    }
+
+    var indexFile = Path.Combine(webRoot, "index.html");
+
+    if (!File.Exists(indexFile))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        context.Response.ContentType = "text/plain; charset=utf-8";
+        await context.Response.WriteAsync(
+            "index.html is missing. Build the Angular app and copy its output into backend/Athar.Api/wwwroot.");
+
+        return;
+    }
+
+    context.Response.ContentType = "text/html; charset=utf-8";
+    await context.Response.SendFileAsync(indexFile);
+});
+
+app.Logger.LogInformation("Environment: {Environment}", app.Environment.EnvironmentName);
+app.Logger.LogInformation("Database file: {DatabaseFile}", storagePaths.DatabaseFile);
+app.Logger.LogInformation("Uploads folder: {UploadsDirectory}", storagePaths.UploadsDirectory);
+app.Logger.LogInformation("Web root: {WebRoot}", webRoot);
 
 // Create the database, apply migrations and load the demo data.
 await DbSeeder.MigrateAndSeedAsync(app.Services);
