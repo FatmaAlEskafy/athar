@@ -48,7 +48,9 @@ public class MatchingService : IMatchingService
                         && r.Type == oppositeType
                         // Any report still in play: a found-child report that was just
                         // submitted (Pending) can already be the match for an older case.
-                        && r.Status != ReportStatus.Rejected)
+                        // One that is already matched to another case is not.
+                        && r.Status != ReportStatus.Rejected
+                        && r.MatchedReportId == null)
             .ToListAsync(ct);
 
         return candidates

@@ -17,7 +17,7 @@ export const STATUS_LABELS: Record<ReportStatus, string> = {
   Pending: 'قيد المراجعة',
   Approved: 'معتمد',
   Rejected: 'مرفوض',
-  Matched: 'مطابقة محتملة',
+  Matched: 'مطابقة مؤكدة',
   Resolved: 'تم العثور'
 };
 

@@ -65,6 +65,14 @@
               <h3 style="margin: var(--space-6) 0 var(--space-2)">ملاحظة المراجعة</h3>
               <p class="at-muted">{{ item.reviewNote }}</p>
             }
+
+            @if (item.matchedReportId) {
+              <h3 style="margin: var(--space-6) 0 var(--space-2)">مطابقة مؤكدة</h3>
+              <p class="at-muted">
+                البلاغ ده متطابق مع البلاغ
+                <a [routerLink]="['/authority', item.matchedReportId]" dir="ltr">{{ item.matchedReportNumber }}</a>.
+              </p>
+            }
           </div>
 
           <div class="at-card">
@@ -150,6 +158,16 @@
                       @for (reason of candidate.reasons; track reason.label) {
                         <span class="at-badge at-badge--closed">{{ reason.label }} {{ reason.points }}/{{ reason.maxPoints }}</span>
                       }
+                    </div>
+
+                    <div class="at-row" style="margin-top: var(--space-3)">
+                      <button
+                        class="at-btn at-btn--outline"
+                        type="button"
+                        [disabled]="busy() || item.matchedReportId != null"
+                        (click)="confirmMatch(candidate.report.id)">
+                        تأكيد المطابقة
+                      </button>
                     </div>
                   </article>
                 }

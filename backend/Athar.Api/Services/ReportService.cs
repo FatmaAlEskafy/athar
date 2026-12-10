@@ -18,6 +18,7 @@ public interface IReportService
     Task<ReportDto> RejectAsync(int id, int userId, ReviewRequest request, CancellationToken ct = default);
     Task<ReportDto> ResolveAsync(int id, int userId, ReviewRequest request, CancellationToken ct = default);
     Task<ReportDto> ReopenAsync(int id, int userId, ReviewRequest request, CancellationToken ct = default);
+    Task<ReportDto> ConfirmMatchAsync(int id, int candidateId, int userId, string? note, CancellationToken ct = default);
     Task<List<MatchCandidateDto>> GetMatchesAsync(int id, CancellationToken ct = default);
     Task<ReportStatsDto> GetStatsAsync(CancellationToken ct = default);
     Task<TrackedReportDto> TrackAsync(string reportNumber, string phone, CancellationToken ct = default);
@@ -188,7 +189,7 @@ public class ReportService : IReportService
     public async Task<ReportDto> GetByIdAsync(int id, CancellationToken ct = default)
     {
         var report = await GetEntityAsync(id, ct);
-        return ReportMapper.ToDto(report, includeReporter: true);
+        return await ToDtoWithMatchAsync(report, ct);
     }
 
     public async Task<ReportDto> ApproveAsync(int id, int userId, ReviewRequest request, CancellationToken ct = default)
@@ -285,6 +286,71 @@ public class ReportService : IReportService
         await _db.SaveChangesAsync(ct);
 
         return ReportMapper.ToDto(report, includeReporter: true);
+    }
+
+    /// <summary>
+    /// Confirms that this report and one suggested candidate are the same child. Both reports
+    /// move to Matched and point at each other, so the case page can open the other side.
+    /// </summary>
+    public async Task<ReportDto> ConfirmMatchAsync(int id, int candidateId, int userId, string? note, CancellationToken ct = default)
+    {
+        if (id == candidateId)
+        {
+            throw AppException.BadRequest("اختر بلاغ تاني للمطابقة.");
+        }
+
+        var report = await GetEntityAsync(id, ct);
+        var candidate = await _db.Reports.FirstOrDefaultAsync(r => r.Id == candidateId, ct)
+                        ?? throw AppException.NotFound("الحالة المحتملة غير موجودة.");
+
+        if (report.Type == candidate.Type)
+        {
+            throw AppException.BadRequest("المطابقة بتكون بين بلاغ طفل مفقود وبلاغ طفل معثور عليه.");
+        }
+
+        if (report.Status is ReportStatus.Rejected or ReportStatus.Resolved
+            || candidate.Status is ReportStatus.Rejected or ReportStatus.Resolved)
+        {
+            throw AppException.BadRequest("لا يمكن مطابقة بلاغ مرفوض أو مقفول.");
+        }
+
+        if (report.MatchedReportId is not null || candidate.MatchedReportId is not null)
+        {
+            throw AppException.BadRequest("فيه بلاغ من الاتنين مرتبط بمطابقة بالفعل.");
+        }
+
+        var now = DateTime.UtcNow;
+        var trimmed = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+
+        report.Status = ReportStatus.Matched;
+        report.MatchedReportId = candidate.Id;
+        report.MatchedAt = now;
+        report.UpdatedAt = now;
+
+        candidate.Status = ReportStatus.Matched;
+        candidate.MatchedReportId = report.Id;
+        candidate.MatchedAt = now;
+        candidate.UpdatedAt = now;
+
+        await _db.SaveChangesAsync(ct);
+
+        return await ToDtoWithMatchAsync(report, ct);
+    }
+
+    /// <summary>The case as the authority sees it, with the number of the matched report.</summary>
+    private async Task<ReportDto> ToDtoWithMatchAsync(Report report, CancellationToken ct)
+    {
+        var dto = ReportMapper.ToDto(report, includeReporter: true);
+
+        if (report.MatchedReportId is int matchedId)
+        {
+            dto.MatchedReportNumber = await _db.Reports.AsNoTracking()
+                .Where(r => r.Id == matchedId)
+                .Select(r => r.ReportNumber)
+                .FirstOrDefaultAsync(ct);
+        }
+
+        return dto;
     }
 
     public async Task<List<MatchCandidateDto>> GetMatchesAsync(int id, CancellationToken ct = default)

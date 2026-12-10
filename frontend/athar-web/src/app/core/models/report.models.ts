@@ -20,6 +20,9 @@ export interface ReportDto {
   photoUrls?: string[];
   status: ReportStatus;
   reviewNote?: string | null;
+  matchedReportId?: number | null;
+  matchedReportNumber?: string | null;
+  matchedAt?: string | null;
   createdAt: string;
   reviewedAt?: string | null;
   reporterName?: string | null;

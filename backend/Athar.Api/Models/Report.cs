@@ -53,6 +53,14 @@ public class Report
 
     public ReportStatus Status { get; set; } = ReportStatus.Pending;
 
+    /// <summary>
+    /// The report on the other side of a match the authority confirmed. Both rows point at
+    /// each other, so the link works from either case page.
+    /// </summary>
+    public int? MatchedReportId { get; set; }
+
+    public DateTime? MatchedAt { get; set; }
+
     public string? ReviewNote { get; set; }
 
     public DateTime? ReviewedAt { get; set; }

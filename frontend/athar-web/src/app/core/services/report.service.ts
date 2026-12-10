@@ -98,6 +98,11 @@ export class ReportService {
     return this.http.post<ReportDto>(`${this.url}/${id}/resolve`, { note });
   }
 
+  /** Confirms one suggested case as the same child: both reports become Matched and link. */
+  confirmMatch(id: number, candidateId: number, note: string | null): Observable<ReportDto> {
+    return this.http.post<ReportDto>(`${this.url}/${id}/match`, { candidateId, note });
+  }
+
   /** Undoes a decision and puts the report back in the queue. The reason is required. */
   reopen(id: number, note: string): Observable<ReportDto> {
     return this.http.post<ReportDto>(`${this.url}/${id}/reopen`, { note });

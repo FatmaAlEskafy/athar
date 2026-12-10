@@ -108,6 +108,12 @@ public class ReportDto
 
     public ReportStatus Status { get; set; }
     public string? ReviewNote { get; set; }
+
+    /// <summary>The other report of a confirmed match, and its number for display.</summary>
+    public int? MatchedReportId { get; set; }
+    public string? MatchedReportNumber { get; set; }
+    public DateTime? MatchedAt { get; set; }
+
     public DateTime CreatedAt { get; set; }
     public DateTime? ReviewedAt { get; set; }
 
@@ -139,6 +145,16 @@ public class PublicReportDto
     public List<string> PhotoUrls { get; set; } = new();
 
     public ReportStatus Status { get; set; }
+}
+
+/// <summary>Which suggested case the authority is confirming as the same child.</summary>
+public class ConfirmMatchRequest
+{
+    [Range(1, int.MaxValue, ErrorMessage = "اختر الحالة اللي تتطابق مع البلاغ.")]
+    public int CandidateId { get; set; }
+
+    [StringLength(1000, ErrorMessage = "الملاحظة لازم تكون أقل من 1000 حرف.")]
+    public string? Note { get; set; }
 }
 
 public class ReviewRequest

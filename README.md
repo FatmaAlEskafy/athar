@@ -174,6 +174,7 @@ Base URL `http://localhost:5225`. All responses are JSON. Enums travel as string
 | `POST` | `/api/reports/{id}/reject` | Body `{ "note": "..." }` — the note is required, and only on a `Pending` report |
 | `POST` | `/api/reports/{id}/resolve` | Body `{ "note": "..." }` — closes an approved case |
 | `POST` | `/api/reports/{id}/reopen` | Body `{ "note": "..." }` — the note is required; returns a decided report to `Pending` |
+| `POST` | `/api/reports/{id}/match` | Body `{ "candidateId": 12, "note": "..." }` — confirms a suggested case as the same child |
 | `GET` | `/api/auth/me` | The signed-in user |
 
 Photos are stored on disk under `backend/Athar.Api/wwwroot/uploads` and served from `/uploads/<file>`.
@@ -196,6 +197,11 @@ Approve and reject are the decision on a report that is still `Pending`, and not
 that already has a decision cannot be flipped by pressing them again, so a published case cannot be
 taken off the site by a stray click. Changing a decision is its own action, `reopen`, which needs a
 reason and puts the report back in the queue as `Pending`.
+
+`Matched` (مطابقة مؤكدة) is set only by `match`: the authority picks one of the suggested cases and
+confirms it, and both reports move to `Matched` with `MatchedReportId` pointing at each other, so the
+link opens from either case page. A report that is already matched is no longer suggested as a
+candidate for another case.
 
 ---
 

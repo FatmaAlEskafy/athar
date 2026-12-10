@@ -88,6 +88,13 @@ export class AuthorityCase implements OnInit {
     this.run(this.reports.resolve(this.id, this.note().trim() || null), 'تم إغلاق الحالة.');
   }
 
+  protected confirmMatch(candidateId: number): void {
+    this.run(
+      this.reports.confirmMatch(this.id, candidateId, this.note().trim() || null),
+      'تم تأكيد المطابقة. البلاغان بقوا «مطابقة مؤكدة» ومرتبطين ببعض.'
+    );
+  }
+
   protected reopen(): void {
     if (!this.note().trim()) {
       this.actionError.set('اكتب سبب إعادة فتح البلاغ.');
@@ -103,7 +110,7 @@ export class AuthorityCase implements OnInit {
       case 'Approved':
         return 'البلاغ معتمد وظاهر في قائمة الأطفال المفقودين. لو تم العثور على الطفل، اقفل الحالة.';
       case 'Matched':
-        return 'فيه تطابق محتمل مع حالة تانية. اقفل الحالة لما تتأكد.';
+        return 'البلاغ متطابق ومؤكد مع بلاغ تاني، والاتنين مرتبطين ببعض. اقفل الحالة لما يتم العثور على الطفل.';
       case 'Rejected':
         return 'البلاغ مرفوض ومش ظاهر للعامة. تقدر تعيد فتحه لو اتضح إن الرفض غلط.';
       case 'Resolved':

@@ -120,6 +120,14 @@ public class ReportsController : ControllerBase
         return Ok(await _reports.ResolveAsync(id, CurrentUserId, request, ct));
     }
 
+    /// <summary>Confirms one suggested case as the same child: both reports become Matched and link.</summary>
+    [HttpPost("{id:int}/match")]
+    [Authorize(Roles = AuthorityRoles)]
+    public async Task<ActionResult<ReportDto>> ConfirmMatch(int id, [FromBody] ConfirmMatchRequest request, CancellationToken ct)
+    {
+        return Ok(await _reports.ConfirmMatchAsync(id, request.CandidateId, CurrentUserId, request.Note, ct));
+    }
+
     /// <summary>Ranked candidate matches for this report, highest score first.</summary>
     [HttpGet("{id:int}/matches")]
     [Authorize(Roles = AuthorityRoles)]

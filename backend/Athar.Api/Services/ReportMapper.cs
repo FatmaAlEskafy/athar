@@ -28,6 +28,8 @@ public static class ReportMapper
             PhotoUrl = PhotoUrls(report).FirstOrDefault(),
             Status = report.Status,
             ReviewNote = report.ReviewNote,
+            MatchedReportId = report.MatchedReportId,
+            MatchedAt = report.MatchedAt,
             CreatedAt = report.CreatedAt,
             ReviewedAt = report.ReviewedAt
         };
