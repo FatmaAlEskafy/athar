@@ -26,6 +26,17 @@ export interface ReportDto {
   reporterRelation?: string | null;
 }
 
+/** What the public endpoints return: nothing beyond what anyone may see. */
+export interface PublicReportDto {
+  publicId: string;
+  childName: string;
+  age?: number | null;
+  governorate: string;
+  incidentDate: string;
+  photoUrl?: string | null;
+  status: ReportStatus;
+}
+
 export interface PagedResult<T> {
   items: T[];
   page: number;

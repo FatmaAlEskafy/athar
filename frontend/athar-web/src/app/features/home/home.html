@@ -102,7 +102,7 @@
       <div class="at-empty">لا توجد بلاغات معتمدة منشورة حاليًا.</div>
     } @else {
       <div class="at-grid at-grid--3">
-        @for (item of cases(); track item.id) {
+        @for (item of cases(); track item.publicId) {
           <article class="at-child-card">
             <div class="at-child-card__photo">
               @if (photo(item)) {
@@ -116,11 +116,11 @@
               <h3 class="at-child-card__title">{{ item.childName }}</h3>
               <p class="at-child-card__meta">
                 @if (item.age) { {{ item.age }} سنة · }
-                {{ item.governorate }} · {{ item.area }}
+                {{ item.governorate }}
               </p>
               <p class="at-child-card__meta">آخر ظهور: {{ item.incidentDate | date: 'd MMMM y' }}</p>
               <div class="at-child-card__foot">
-                <a class="at-btn at-btn--outline" [routerLink]="['/missing', item.id]">تفاصيل البلاغ</a>
+                <a class="at-btn at-btn--outline" [routerLink]="['/missing', item.publicId]">تفاصيل البلاغ</a>
               </div>
             </div>
           </article>

@@ -28,16 +28,17 @@ public class ReportsController : ControllerBase
 
     [HttpGet("public")]
     [AllowAnonymous]
-    public async Task<ActionResult<PagedResult<ReportDto>>> GetPublic([FromQuery] ReportQuery query, CancellationToken ct)
+    public async Task<ActionResult<PagedResult<PublicReportDto>>> GetPublic([FromQuery] ReportQuery query, CancellationToken ct)
     {
         return Ok(await _reports.GetPublicPagedAsync(query, ct));
     }
 
-    [HttpGet("public/{id:int}")]
+    /// <summary>One approved missing-child report by its opaque public id (never the database id).</summary>
+    [HttpGet("public/{publicId}")]
     [AllowAnonymous]
-    public async Task<ActionResult<ReportDto>> GetPublicById(int id, CancellationToken ct)
+    public async Task<ActionResult<PublicReportDto>> GetPublicById(string publicId, CancellationToken ct)
     {
-        return Ok(await _reports.GetPublicByIdAsync(id, ct));
+        return Ok(await _reports.GetPublicByIdAsync(publicId, ct));
     }
 
     /// <summary>Anyone can submit a report. It stays pending until the competent authority reviews it.</summary>
@@ -46,8 +47,9 @@ public class ReportsController : ControllerBase
     [RequestSizeLimit(6 * 1024 * 1024)]
     public async Task<ActionResult<ReportDto>> Create([FromForm] CreateReportRequest request, CancellationToken ct)
     {
+        // A new report is pending, so it has no public page yet: no Location header.
         var created = await _reports.CreateAsync(request, ct);
-        return CreatedAtAction(nameof(GetPublicById), new { id = created.Id }, created);
+        return StatusCode(StatusCodes.Status201Created, created);
     }
 
     // ---------------------------------------------------------------------
