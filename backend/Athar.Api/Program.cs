@@ -74,6 +74,7 @@ builder.Services.AddScoped<IFileStorageService, FileStorageService>();
 builder.Services.AddScoped<IMatchingService, MatchingService>();
 builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddSingleton<IPublicIdCodec, PublicIdCodec>();
+builder.Services.AddSingleton<IPhotoUrlSigner, PhotoUrlSigner>();
 
 // ---------------------------------------------------------------------------
 // JWT authentication
@@ -296,13 +297,26 @@ if (app.Environment.IsDevelopment())
 }
 
 // The Angular build lives in wwwroot; uploaded photos live in the storage folder
-// (wwwroot/uploads by default, or Storage:UploadsPath) and are served at /uploads.
-app.UseStaticFiles();
-app.UseStaticFiles(new StaticFileOptions
+// (wwwroot/uploads by default, or Storage:UploadsPath) and are served at /api/photos/{name}.
+// The uploads folder lives inside wwwroot on the default configuration, so the static file
+// middleware would serve every stored photo at /uploads/<name> with no check at all. Close that
+// path before static files run; photos are served only by /api/photos/{name}.
+app.Use(async (context, next) =>
 {
-    FileProvider = new PhysicalFileProvider(uploadsDirectory),
-    RequestPath = "/uploads"
+    if (context.Request.Path.StartsWithSegments("/uploads", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return;
+    }
+
+    await next();
 });
+
+app.UseStaticFiles();
+
+// Uploaded photos are deliberately NOT a static folder. They are served by /api/photos/{name},
+// which answers only for a published case or for a link the API signed for the authority, so a
+// photo of a pending report or of a found child never has a public address.
 
 app.UseCors(CorsPolicies.AngularDev);
 app.UseRateLimiter();

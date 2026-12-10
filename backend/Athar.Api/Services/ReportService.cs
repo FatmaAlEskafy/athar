@@ -38,13 +38,20 @@ public class ReportService : IReportService
     private readonly IFileStorageService _files;
     private readonly IMatchingService _matching;
     private readonly IPublicIdCodec _publicIds;
+    private readonly IPhotoUrlSigner _photoSigner;
 
-    public ReportService(AppDbContext db, IFileStorageService files, IMatchingService matching, IPublicIdCodec publicIds)
+    public ReportService(
+        AppDbContext db,
+        IFileStorageService files,
+        IMatchingService matching,
+        IPublicIdCodec publicIds,
+        IPhotoUrlSigner photoSigner)
     {
         _db = db;
         _files = files;
         _matching = matching;
         _publicIds = publicIds;
+        _photoSigner = photoSigner;
     }
 
     public async Task<ReportDto> CreateAsync(CreateReportRequest request, CancellationToken ct = default)
@@ -123,7 +130,7 @@ public class ReportService : IReportService
         AddEvent(report, ReportEventType.Created, null, report.ReporterName, null);
         await _db.SaveChangesAsync(ct);
 
-        return ReportMapper.ToDto(report, includeReporter: true);
+        return ReportMapper.ToDto(report, includeReporter: true, _photoSigner);
     }
 
     public async Task<PagedResult<PublicReportDto>> GetPublicPagedAsync(ReportQuery query, CancellationToken ct = default)
@@ -196,7 +203,7 @@ public class ReportService : IReportService
 
         source = ApplyFilters(source, query);
 
-        return await ToPagedResultAsync(source, query, includeReporter: true, ct);
+        return await ToPagedResultAsync(source, query, includeReporter: true, _photoSigner, ct);
     }
 
     public async Task<ReportDto> GetByIdAsync(int id, CancellationToken ct = default)
@@ -226,7 +233,7 @@ public class ReportService : IReportService
 
         await _db.SaveChangesAsync(ct);
 
-        return ReportMapper.ToDto(report, includeReporter: true);
+        return ReportMapper.ToDto(report, includeReporter: true, _photoSigner);
     }
 
     public async Task<ReportDto> RejectAsync(int id, int userId, ReviewRequest request, CancellationToken ct = default)
@@ -253,7 +260,7 @@ public class ReportService : IReportService
 
         await _db.SaveChangesAsync(ct);
 
-        return ReportMapper.ToDto(report, includeReporter: true);
+        return ReportMapper.ToDto(report, includeReporter: true, _photoSigner);
     }
 
     public async Task<ReportDto> ResolveAsync(int id, int userId, ReviewRequest request, CancellationToken ct = default)
@@ -275,7 +282,7 @@ public class ReportService : IReportService
 
         await _db.SaveChangesAsync(ct);
 
-        return ReportMapper.ToDto(report, includeReporter: true);
+        return ReportMapper.ToDto(report, includeReporter: true, _photoSigner);
     }
 
     /// <summary>
@@ -306,7 +313,7 @@ public class ReportService : IReportService
 
         await _db.SaveChangesAsync(ct);
 
-        return ReportMapper.ToDto(report, includeReporter: true);
+        return ReportMapper.ToDto(report, includeReporter: true, _photoSigner);
     }
 
     /// <summary>
@@ -421,7 +428,7 @@ public class ReportService : IReportService
     /// <summary>The case as the authority sees it, with the number of the matched report.</summary>
     private async Task<ReportDto> ToDtoWithMatchAsync(Report report, CancellationToken ct)
     {
-        var dto = ReportMapper.ToDto(report, includeReporter: true);
+        var dto = ReportMapper.ToDto(report, includeReporter: true, _photoSigner);
 
         if (report.MatchedReportId is int matchedId)
         {
@@ -749,6 +756,7 @@ public class ReportService : IReportService
         IQueryable<Report> source,
         ReportQuery query,
         bool includeReporter,
+        IPhotoUrlSigner photoSigner,
         CancellationToken ct)
     {
         var total = await source.CountAsync(ct);
@@ -762,7 +770,7 @@ public class ReportService : IReportService
 
         return new PagedResult<ReportDto>
         {
-            Items = items.Select(r => ReportMapper.ToDto(r, includeReporter)).ToList(),
+            Items = items.Select(r => ReportMapper.ToDto(r, includeReporter, photoSigner)).ToList(),
             Page = page,
             PageSize = query.PageSize,
             TotalCount = total

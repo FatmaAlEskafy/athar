@@ -65,7 +65,7 @@ public static class SharePreview
 
         if (PhotoPath(report) is { } photoPath)
         {
-            var image = $"{origin}/{photoPath}";
+            var image = $"{origin}/api/photos/{PhotoUrlSigner.FileNameOf(photoPath)}";
             builder.AppendLine($"<meta property=\"og:image\" content=\"{Escape(image)}\" />");
             builder.AppendLine($"<meta property=\"og:image:alt\" content=\"{Escape("صورة " + report.ChildName)}\" />");
             builder.AppendLine($"<meta name=\"twitter:image\" content=\"{Escape(image)}\" />");

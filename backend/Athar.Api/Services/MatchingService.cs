@@ -45,9 +45,12 @@ public class MatchingService : IMatchingService
 
     private readonly AppDbContext _db;
 
-    public MatchingService(AppDbContext db)
+    private readonly IPhotoUrlSigner _photoSigner;
+
+    public MatchingService(AppDbContext db, IPhotoUrlSigner photoSigner)
     {
         _db = db;
+        _photoSigner = photoSigner;
     }
 
     public async Task<List<MatchCandidateDto>> FindCandidatesAsync(Report report, CancellationToken ct = default)
@@ -91,7 +94,7 @@ public class MatchingService : IMatchingService
         return best;
     }
 
-    private static MatchCandidateDto Score(Report subject, Report candidate)
+    private MatchCandidateDto Score(Report subject, Report candidate)
     {
         var reasons = new List<MatchReasonDto>();
         var total = 0;
@@ -183,7 +186,7 @@ public class MatchingService : IMatchingService
 
         return new MatchCandidateDto
         {
-            Report = ReportMapper.ToDto(candidate, includeReporter: true),
+            Report = ReportMapper.ToDto(candidate, includeReporter: true, _photoSigner),
             Score = Math.Clamp(total, 0, 100),
             Reasons = reasons
         };

@@ -7,8 +7,14 @@ namespace Athar.Api.Services;
 public static class ReportMapper
 {
     /// <param name="includeReporter">Reporter contact details are only for the authority and admin.</param>
-    public static ReportDto ToDto(Report report, bool includeReporter)
+    /// <param name="photos">
+    /// Signs photo links for the authority. Without it the plain public link is returned, which
+    /// the API only serves for a published report.
+    /// </param>
+    public static ReportDto ToDto(Report report, bool includeReporter, IPhotoUrlSigner? photos = null)
     {
+        var photoUrls = PhotoUrls(report, photos);
+
         var dto = new ReportDto
         {
             Id = report.Id,
@@ -24,8 +30,8 @@ public static class ReportMapper
             IncidentTime = report.IncidentTime,
             Description = report.Description,
             Clothing = report.Clothing,
-            PhotoUrls = PhotoUrls(report),
-            PhotoUrl = PhotoUrls(report).FirstOrDefault(),
+            PhotoUrls = photoUrls,
+            PhotoUrl = photoUrls.FirstOrDefault(),
             Status = report.Status,
             ReviewNote = report.ReviewNote,
             MatchedReportId = report.MatchedReportId,
@@ -66,13 +72,17 @@ public static class ReportMapper
     }
 
     /// <summary>
-    /// Every stored photo as a path the browser can request. Rows written before PhotoPathsJson
-    /// existed have only PhotoPath, so that one is used when the list is empty.
+    /// Every stored photo as a path the browser can request, through the photos endpoint.
+    /// Rows written before PhotoPathsJson existed have only PhotoPath, so that one is used when
+    /// the list is empty. Pass a signer for the authority so unpublished photos stay reachable
+    /// for the people reviewing them.
     /// </summary>
-    public static List<string> PhotoUrls(Report report)
+    public static List<string> PhotoUrls(Report report, IPhotoUrlSigner? photos = null)
     {
         return PhotoPaths(report)
-            .Select(path => "/" + path.Replace('\\', '/'))
+            .Select(path => photos is null
+                ? $"/api/photos/{PhotoUrlSigner.FileNameOf(path)}"
+                : photos.SignedUrl(path))
             .ToList();
     }
 

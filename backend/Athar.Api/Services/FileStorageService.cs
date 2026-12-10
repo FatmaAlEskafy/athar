@@ -9,9 +9,11 @@ public interface IFileStorageService
 }
 
 /// <summary>
-/// Stores report photos on disk and serves them back through the API host at <c>/uploads</c>.
+/// Stores report photos on disk. They are served back by <c>/api/photos/{name}</c>, which decides
+/// who may see them: a published case's photo is public, every other photo needs a signed link.
 /// The folder comes from <see cref="StoragePaths"/>: by default <c>wwwroot/uploads</c> inside the
-/// published site, so the photos survive a restart on a host with a persistent disk.
+/// published site, so the photos survive a restart on a host with a persistent disk. That folder
+/// sits under the static root, so the pipeline answers <c>/uploads</c> with 404 on purpose.
 /// </summary>
 public class FileStorageService : IFileStorageService
 {

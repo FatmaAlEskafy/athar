@@ -19,7 +19,7 @@ public class StoragePaths
     /// <summary>Folder that holds the SQLite file.</summary>
     public string DataDirectory { get; }
 
-    /// <summary>Folder that holds the uploaded photos. Served at <c>/uploads</c>.</summary>
+    /// <summary>Folder that holds the uploaded photos. Served at <c>/api/photos/{name}</c>.</summary>
     public string UploadsDirectory { get; }
 
     /// <summary>Absolute path of the SQLite file.</summary>
