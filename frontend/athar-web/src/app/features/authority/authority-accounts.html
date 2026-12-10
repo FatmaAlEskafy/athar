@@ -1,0 +1,110 @@
+<section class="at-hero">
+  <div class="at-container at-hero__in">
+    <nav class="at-crumb" aria-label="مسار التنقل">
+      <a routerLink="/">الرئيسية</a>
+      <span aria-hidden="true">/</span>
+      <a routerLink="/authority">بلاغات الجهة المختصة</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">إدارة الحسابات</span>
+    </nav>
+    <h1>إدارة الحسابات</h1>
+    <p>حسابات الجهة المختصة والمديرين: مين يقدر يراجع البلاغات، ومين حسابه موقوف.</p>
+    <span class="at-hero__mark" aria-hidden="true">أ</span>
+  </div>
+</section>
+
+<section class="at-section">
+  <div class="at-container">
+    @if (error()) {
+      <div class="at-notice at-notice--error" role="alert" style="margin-bottom: var(--space-5)">{{ error() }}</div>
+    }
+
+    <div class="at-grid at-grid--2" style="align-items: start">
+      <div class="at-card">
+        <div class="at-spread" style="margin-bottom: var(--space-4)">
+          <h2 style="font-size: 20px">حسابات الفريق</h2>
+          <span class="at-small">{{ staff().length }} حساب</span>
+        </div>
+
+        @if (loading()) {
+          <p class="at-muted">جارٍ التحميل…</p>
+        } @else if (staff().length === 0) {
+          <div class="at-empty">لا توجد حسابات بعد.</div>
+        } @else {
+          <div class="at-stack">
+            @for (user of staff(); track user.id) {
+              <div class="at-lead" [class.at-lead--handled]="!user.isActive">
+                <div class="at-spread" style="gap: var(--space-3)">
+                  <strong>{{ user.fullName }}</strong>
+                  <span class="at-badge" [class]="'at-badge ' + roleBadge(user.role)">{{ roleLabels[user.role] }}</span>
+                </div>
+                <p class="at-small at-muted" style="margin: var(--space-1) 0" dir="ltr">{{ user.email }}</p>
+                <p class="at-small" style="margin: 0 0 var(--space-3)">
+                  {{ user.isActive ? 'الحساب مفعّل' : 'الحساب موقوف' }}
+                  @if (user.lastLoginAt) {
+                    · آخر دخول {{ user.lastLoginAt | date: 'd MMMM y' }}
+                  }
+                </p>
+                @if (user.id === currentUserId()) {
+                  <p class="at-small at-muted" style="margin: 0">ده حسابك أنت، مش ممكن توقفه.</p>
+                } @else {
+                  <button class="at-btn at-btn--outline" type="button" [disabled]="busy()" (click)="toggle(user)">
+                    {{ user.isActive ? 'إيقاف الحساب' : 'تفعيل الحساب' }}
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <form class="at-card" [formGroup]="form" (ngSubmit)="create()" novalidate>
+        <h2 style="font-size: 20px; margin-bottom: var(--space-2)">إضافة حساب</h2>
+        <p class="at-small at-muted" style="margin-bottom: var(--space-5)">
+          الحساب الجديد بيقدر يدخل على طول بنفس البريد وكلمة المرور.
+        </p>
+
+        <label class="at-field">
+          <span class="at-label">الاسم <span class="at-req" aria-hidden="true">*</span></span>
+          <input class="at-input" type="text" formControlName="fullName" aria-required="true" />
+        </label>
+
+        <label class="at-field">
+          <span class="at-label">البريد الإلكتروني <span class="at-req" aria-hidden="true">*</span></span>
+          <input class="at-input at-input--ltr" type="email" formControlName="email" dir="ltr" aria-required="true" />
+        </label>
+
+        <label class="at-field">
+          <span class="at-label">كلمة المرور <span class="at-req" aria-hidden="true">*</span></span>
+          <input
+            class="at-input at-input--ltr"
+            type="password"
+            formControlName="password"
+            dir="ltr"
+            autocomplete="new-password"
+            aria-required="true" />
+        </label>
+
+        <label class="at-field">
+          <span class="at-label">الصلاحية</span>
+          <select class="at-input" formControlName="role">
+            <option value="Authority">جهة مختصة (تراجع وتقرر)</option>
+            <option value="Admin">مدير (كمان يدير الحسابات)</option>
+          </select>
+        </label>
+
+        @if (formError()) {
+          <div class="at-notice at-notice--error" role="alert" style="margin-bottom: var(--space-3)">{{ formError() }}</div>
+        }
+
+        @if (formDone()) {
+          <div class="at-notice" role="status" style="margin-bottom: var(--space-3)">{{ formDone() }}</div>
+        }
+
+        <button class="at-btn at-btn--primary" type="submit" [disabled]="busy()">
+          {{ busy() ? 'جارٍ الحفظ…' : 'إنشاء الحساب' }}
+        </button>
+      </form>
+    </div>
+  </div>
+</section>

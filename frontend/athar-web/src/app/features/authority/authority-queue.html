@@ -15,7 +15,12 @@
   <div class="at-container">
     <div class="at-row" style="justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-6)">
       <h2 class="at-head" style="font-size: 18px; margin: 0">البلاغات</h2>
-      <a class="at-btn at-btn--outline" routerLink="/authority/insights">لوحة المؤشرات</a>
+      <div class="at-row">
+        <a class="at-btn at-btn--outline" routerLink="/authority/insights">لوحة المؤشرات</a>
+        @if (isAdmin()) {
+          <a class="at-btn at-btn--outline" routerLink="/authority/accounts">إدارة الحسابات</a>
+        }
+      </div>
     </div>
 
     @if (stats(); as s) {

@@ -73,6 +73,7 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IFileStorageService, FileStorageService>();
 builder.Services.AddScoped<IMatchingService, MatchingService>();
 builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddSingleton<IPublicIdCodec, PublicIdCodec>();
 builder.Services.AddSingleton<IPhotoUrlSigner, PhotoUrlSigner>();
 
@@ -333,6 +334,7 @@ app.UseStaticFiles();
 app.UseCors(CorsPolicies.AngularDev);
 app.UseRateLimiter();
 app.UseAuthentication();
+app.UseMiddleware<ActiveUserMiddleware>();
 app.UseAuthorization();
 
 app.MapControllers();

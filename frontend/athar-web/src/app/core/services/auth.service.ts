@@ -32,6 +32,9 @@ export class AuthService {
     return role === 'Authority' || role === 'Admin';
   });
 
+  /** Admin does everything the reviewer does, and also manages accounts. */
+  readonly isAdmin = computed(() => this.currentUser()?.role === 'Admin');
+
   login(credentials: LoginRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.url}/login`, credentials).pipe(
       tap((response) => this.persist(response))

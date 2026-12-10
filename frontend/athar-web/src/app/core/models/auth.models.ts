@@ -26,3 +26,24 @@ export interface RegisterRequest {
   password: string;
   phoneNumber?: string;
 }
+
+/** An account as the admin list shows it. */
+export interface AdminUser {
+  id: number;
+  fullName: string;
+  email: string;
+  role: UserRole;
+  phoneNumber?: string | null;
+  isActive: boolean;
+  createdAt: string;
+  lastLoginAt?: string | null;
+}
+
+/** A new staff account an admin creates. */
+export interface CreateAccountRequest {
+  fullName: string;
+  email: string;
+  password: string;
+  role: UserRole;
+  phoneNumber?: string | null;
+}

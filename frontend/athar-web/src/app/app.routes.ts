@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, authorityGuard, guestGuard } from './core/guards/auth.guard';
+import { adminGuard, authGuard, authorityGuard, guestGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -60,6 +60,13 @@ export const routes: Routes = [
       import('./features/authority/authority-insights').then((m) => m.AuthorityInsightsPage),
     canActivate: [authorityGuard],
     title: 'لوحة المؤشرات · أثر'
+  },
+  {
+    path: 'authority/accounts',
+    loadComponent: () =>
+      import('./features/authority/authority-accounts').then((m) => m.AuthorityAccountsPage),
+    canActivate: [adminGuard],
+    title: 'إدارة الحسابات · أثر'
   },
   {
     path: 'authority/:id',

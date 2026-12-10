@@ -4,6 +4,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { GOVERNORATES, STATUS_LABELS, TYPE_LABELS } from '../../core/constants';
 import { GovernorateInsight, PagedResult, ReportDto, ReportStats, ReportStatus, ReportType } from '../../core/models/report.models';
+import { AuthService } from '../../core/services/auth.service';
 import { ReportService } from '../../core/services/report.service';
 import { GovernorateMap } from './governorate-map';
 
@@ -13,6 +14,11 @@ import { GovernorateMap } from './governorate-map';
   templateUrl: './authority-queue.html'
 })
 export class AuthorityQueue implements OnInit {
+  private readonly auth = inject(AuthService);
+
+  /** Account management is for the admin role only, so the link is hidden from a reviewer. */
+  protected readonly isAdmin = this.auth.isAdmin;
+
   private readonly reports = inject(ReportService);
   private readonly route = inject(ActivatedRoute);
 

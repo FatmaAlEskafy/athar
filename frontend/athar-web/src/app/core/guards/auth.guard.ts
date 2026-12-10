@@ -24,6 +24,17 @@ export const authorityGuard: CanActivateFn = () => {
   return auth.isAuthority() ? true : router.createUrlTree(['/']);
 };
 
+export const adminGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+
+  if (!auth.isLoggedIn()) {
+    return router.createUrlTree(['/login'], { queryParams: { returnUrl: '/authority/accounts' } });
+  }
+
+  return auth.isAdmin() ? true : router.createUrlTree(['/authority']);
+};
+
 export const guestGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
