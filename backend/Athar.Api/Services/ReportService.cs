@@ -154,6 +154,13 @@ public class ReportService : IReportService
         // or description would reveal details that are not shown to the public.
         source = ApplyFilters(source, query, publicSearch: true);
 
+        // A resolved case stays on the home page as a closed case, but this list is for cases
+        // still being looked for, so the page asks for them to be left out of both the rows and the count.
+        if (query.ExcludeResolved)
+        {
+            source = source.Where(r => r.Status != ReportStatus.Resolved);
+        }
+
         var total = await source.CountAsync(ct);
         var page = query.Page < 1 ? 1 : query.Page;
 
@@ -718,26 +725,47 @@ public class ReportService : IReportService
 
     private static IQueryable<Report> ApplyFilters(IQueryable<Report> source, ReportQuery query, bool publicSearch = false)
     {
-        if (publicSearch && !string.IsNullOrWhiteSpace(query.Search))
-        {
-            var term = query.Search.Trim();
-            source = source.Where(r => EF.Functions.Like(r.ChildName, $"%{term}%"));
-        }
-        else if (!string.IsNullOrWhiteSpace(query.Search))
+        if (!string.IsNullOrWhiteSpace(query.Search))
         {
             var term = query.Search.Trim();
 
-            source = source.Where(r =>
-                EF.Functions.Like(r.ChildName, $"%{term}%")
-                || EF.Functions.Like(r.Area, $"%{term}%")
-                || EF.Functions.Like(r.Governorate, $"%{term}%")
-                || EF.Functions.Like(r.ReportNumber, $"%{term}%")
-                || (r.Description != null && EF.Functions.Like(r.Description, $"%{term}%")));
+            // «احمد» has to find «أحمد», so the term is matched against every common spelling of it.
+            var spellings = ArabicSearch.Variants(term);
+
+            if (spellings.Count == 0)
+            {
+                spellings = new[] { term };
+            }
+
+            // Built outside the query so EF sends each spelling as a plain LIKE parameter.
+            var patterns = spellings.Select(s => $"%{s}%").ToArray();
+
+            source = publicSearch
+                ? source.Where(r => patterns.Any(p => EF.Functions.Like(r.ChildName, p)))
+                : source.Where(r =>
+                    patterns.Any(p => EF.Functions.Like(r.ChildName, p))
+                    || EF.Functions.Like(r.Area, $"%{term}%")
+                    || EF.Functions.Like(r.Governorate, $"%{term}%")
+                    || EF.Functions.Like(r.ReportNumber, $"%{term}%")
+                    || (r.Description != null && EF.Functions.Like(r.Description, $"%{term}%")));
         }
 
         if (!string.IsNullOrWhiteSpace(query.Governorate))
         {
             source = source.Where(r => r.Governorate == query.Governorate);
+        }
+
+        // «مفقود منذ»: the last N days, or everything older than N days.
+        if (query.SinceDays is > 0)
+        {
+            var from = EgyptTime.Today.AddDays(-query.SinceDays.Value);
+            source = source.Where(r => r.IncidentDate >= from);
+        }
+
+        if (query.OlderThanDays is > 0)
+        {
+            var before = EgyptTime.Today.AddDays(-query.OlderThanDays.Value);
+            source = source.Where(r => r.IncidentDate < before);
         }
 
         if (query.Gender is not null)

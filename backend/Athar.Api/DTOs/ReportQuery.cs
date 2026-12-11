@@ -18,6 +18,18 @@ public class ReportQuery
 
     public Gender? Gender { get; set; }
 
+    /// <summary>Only cases reported missing within the last N days.</summary>
+    public int? SinceDays { get; set; }
+
+    /// <summary>Only cases missing for more than N days (the «أكثر من شهر» choice).</summary>
+    public int? OlderThanDays { get; set; }
+
+    /// <summary>
+    /// The public list only: leave out cases that were resolved (the child was found), so the
+    /// number the page shows is the number of cases it actually lists.
+    /// </summary>
+    public bool ExcludeResolved { get; set; }
+
     public int? AgeFrom { get; set; }
 
     public int? AgeTo { get; set; }

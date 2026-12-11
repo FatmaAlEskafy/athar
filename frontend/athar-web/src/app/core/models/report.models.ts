@@ -164,6 +164,9 @@ export interface PublicReportQuery {
   gender?: Gender | '';
   ageFrom?: number | null;
   ageTo?: number | null;
+  sinceDays?: number | null;
+  olderThanDays?: number | null;
+  excludeResolved?: boolean;
   page?: number;
   pageSize?: number;
 }

@@ -21,22 +21,25 @@ const gov = st.gov || ""; const q = String(st.q || "").trim(); const age = st.ag
 const norm = (t) => String(t).replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").toLowerCase();
 const ageOk = (n) => { if (!age) return true; const [lo, hi] = age.split("-").map(Number); return n >= lo && n <= hi; };
 const sinceOk = (d) => { if (!since) return true; if (since === "31+") return d > 30; return d <= Number(since); };
-const list = (forceEmpty ? [] : demoCases.filter((c) => (!gov || c.gov === gov) && (!q || norm(c.name).includes(norm(q))) && ageOk(c.ageN) && sinceOk(c.days))).sort((x, y) => (sort === "old" ? y.days - x.days : x.days - y.days));
+const serverFiltered = this.props.serverFiltered === true;
+const list = (forceEmpty ? [] : serverFiltered ? demoCases : demoCases.filter((c) => (!gov || c.gov === gov) && (!q || norm(c.name).includes(norm(q))) && ageOk(c.ageN) && sinceOk(c.days))).sort((x, y) => (sort === "old" ? y.days - x.days : x.days - y.days));
 const per = 3; const pages = Math.max(1, Math.ceil(list.length / per));
 const page = Math.min(pages, Math.max(1, st.page || 1));
 const go = (n) => () => this.setState({ page: Math.min(pages, Math.max(1, n)) });
 const cur = (n) => (page === n ? "page" : "false");
 const IDS = { q: "q", gov: "gov", age: "age", since: "since", sort: "sort" };
+const notify = (next) => { const cb = this.props.onFilterChange; if (typeof cb === "function") { try { cb(next); } catch (err) {} } };
 const readVal = (id) => { const el = document.getElementById(id); return el ? String(el.value || "") : ""; };
 const pick = (v) => (v && v !== "all" ? v : "");
 const readAll = () => ({ gov: pick(readVal(IDS.gov)), age: pick(readVal(IDS.age)), since: pick(readVal(IDS.since)), sort: readVal(IDS.sort) || "new" });
-const onFilter = () => this.setState({ ...readAll(), page: 1 });
-const doSearch = () => this.setState({ ...readAll(), q: readVal(IDS.q).trim(), page: 1 });
-const clearFilters = () => { [["gov", "all"], ["age", "all"], ["since", "all"], ["q", ""]].forEach(([k, v]) => { const el = document.getElementById(IDS[k]); if (el) el.value = v; }); this.setState({ gov: "", q: "", age: "", since: "", page: 1 }); };
+const onFilter = () => { const next = readAll(); this.setState({ ...next, page: 1 }); notify({ q, gov: next.gov, age: next.age, since: next.since, sort: next.sort }); };
+const doSearch = () => { const next = { ...readAll(), q: readVal(IDS.q).trim() }; this.setState({ ...next, page: 1 }); notify({ q: next.q, gov: next.gov, age: next.age, since: next.since, sort: next.sort }); };
+const clearFilters = () => { [["gov", "all"], ["age", "all"], ["since", "all"], ["q", ""]].forEach(([k, v]) => { const el = document.getElementById(IDS[k]); if (el) el.value = v; }); this.setState({ gov: "", q: "", age: "", since: "", page: 1 }); notify({ q: "", gov: "", age: "", since: "", sort: readVal(IDS.sort) || "new" }); };
 const ageText = { "0-4": "من 0 إلى 4 سنوات", "5-8": "من 5 إلى 8 سنوات", "9-12": "من 9 إلى 12 سنة", "13-17": "من 13 إلى 17 سنة" };
 const sinceText = { "3": "آخر 3 أيام", "7": "آخر أسبوع", "14": "آخر أسبوعين", "30": "آخر شهر", "31+": "أكثر من شهر" };
 const label = [gov, age ? ageText[age] : "", since ? sinceText[since] : "", q ? "«" + q + "»" : ""].filter(Boolean).join("، ");
-const isEmpty = list.length === 0;
-return { cases: list.slice((page - 1) * per, page * per), isEmpty, hasResults: !isEmpty, total: list.length, page, pages, has2: pages >= 2, has3: pages >= 3, cur1: cur(1), cur2: cur(2), cur3: cur(3), go1: go(1), go2: go(2), go3: go(3), goPrev: go(page - 1), goNext: go(page + 1), atFirst: page === 1 ? "true" : "false", atLast: page === pages ? "true" : "false", onFilter, doSearch, clearFilters, pickChild: (ev) => { const el = ev && ev.target && ev.target.closest ? ev.target.closest("[data-k]") : null; if (el) { try { window.localStorage.setItem("athar-child", el.getAttribute("data-k")); } catch (err) {} } }, hasFilter: !!(gov || q || age || since), filterLabel: label };
+const total = serverFiltered ? Number(this.props.total != null ? this.props.total : list.length) : list.length;
+const isEmpty = total === 0;
+return { cases: list.slice((page - 1) * per, page * per), isEmpty, hasResults: !isEmpty, total, page, pages, has2: pages >= 2, has3: pages >= 3, cur1: cur(1), cur2: cur(2), cur3: cur(3), go1: go(1), go2: go(2), go3: go(3), goPrev: go(page - 1), goNext: go(page + 1), atFirst: page === 1 ? "true" : "false", atLast: page === pages ? "true" : "false", onFilter, doSearch, clearFilters, pickChild: (ev) => { const el = ev && ev.target && ev.target.closest ? ev.target.closest("[data-k]") : null; if (el) { try { window.localStorage.setItem("athar-child", el.getAttribute("data-k")); } catch (err) {} } }, hasFilter: !!(gov || q || age || since), filterLabel: label };
 }
 }

@@ -5,10 +5,38 @@ import { toCase } from '../data';
 import { DcMissingList } from '../gen/missing-list/missing-list';
 import { DcMobileMissingList } from '../gen/mobile-missing-list/mobile-missing-list';
 
+/** What the design's own filter controls hand over when the visitor changes one. */
+interface DesignFilters {
+  q?: string;
+  gov?: string;
+  age?: string;
+  since?: string;
+  sort?: string;
+}
+
+/** The age buckets the design offers, as the API's age range. */
+const AGE_BUCKETS: Record<string, [number, number]> = {
+  '0-4': [0, 4],
+  '5-8': [5, 8],
+  '9-12': [9, 12],
+  '13-17': [13, 17]
+};
+
+/** The «مفقود منذ» buckets, as a day range the API understands. */
+const SINCE_BUCKETS: Record<string, { sinceDays?: number; olderThanDays?: number }> = {
+  '3': { sinceDays: 3 },
+  '7': { sinceDays: 7 },
+  '14': { sinceDays: 14 },
+  '30': { sinceDays: 30 },
+  '31+': { olderThanDays: 30 }
+};
+
 /**
- * Missing children list. Pages come from the server: the first page loads with the route, and
- * «عرض المزيد» asks for the next one, so the list is not limited to whatever fits in one call.
- * The design's own search, filter and sort still work on everything loaded so far.
+ * Missing children list. The search box, the governorate filter and the other filters are
+ * answered by the server: every change asks the API for the first page of the matching cases,
+ * so a case that is not in the pages already loaded is still found. «عرض المزيد» asks for the
+ * next page of the same search, and the counter shows how many cases match in total, not how
+ * many happen to be loaded.
  */
 @Component({
   selector: 'page-missing-list',
@@ -26,9 +54,12 @@ import { DcMobileMissingList } from '../gen/mobile-missing-list/mobile-missing-l
               {{ loadingMore() ? 'جارٍ التحميل…' : 'عرض المزيد من البلاغات' }}
             </button>
           }
-          @if (moreError()) {
-            <p class="ml-more__err" role="alert">{{ moreError() }}</p>
-          }
+        </div>
+      }
+
+      @if (moreError()) {
+        <div dir="rtl" class="ml-more">
+          <p class="ml-more__err" role="alert">{{ moreError() }}</p>
         </div>
       }
     } @else {
@@ -50,10 +81,20 @@ export class MissingListPage {
 
   private page = 1;
   private loaded: PublicReportDto[] = [];
+  private filters: DesignFilters = {};
+
+  /** Answers the last request only: a slow reply for an old filter must not replace a newer one. */
+  private latestRequest = 0;
 
   constructor() {
     this.fetch(1, true);
   }
+
+  /** The design's controls call this instead of filtering the cases already in the browser. */
+  protected readonly onFilterChange = (filters: DesignFilters): void => {
+    this.filters = filters ?? {};
+    this.fetch(1, true);
+  };
 
   protected loadMore(): void {
     if (this.loadingMore() || !this.hasMore()) {
@@ -64,6 +105,8 @@ export class MissingListPage {
   }
 
   private fetch(page: number, replace: boolean): void {
+    const request = ++this.latestRequest;
+
     if (replace) {
       this.loaded = [];
     }
@@ -71,25 +114,78 @@ export class MissingListPage {
     this.loadingMore.set(true);
     this.moreError.set(null);
 
-    this.reports.getPublicReports({ page, pageSize: MissingListPage.PageSize }).subscribe({
-      next: (res) => {
-        const fresh = res.items.filter((r) => r.status !== 'Resolved');
-        this.loaded = replace ? fresh : [...this.loaded, ...fresh];
-        this.page = res.page;
-        this.hasMore.set(res.hasNext);
-        this.shown.set(this.loaded.length);
-        this.total.set(res.totalCount);
-        this.loadingMore.set(false);
-        this.data.set({ cases: this.loaded.map((r, i) => toCase(r, i + 1)) });
-      },
-      error: () => {
-        this.loadingMore.set(false);
-        if (replace) {
-          this.data.set({ cases: [] });
-          return;
+    const query = this.query();
+
+    this.reports
+      .getPublicReports({ ...query, page, pageSize: MissingListPage.PageSize })
+      .subscribe({
+        next: (res) => {
+          if (request !== this.latestRequest) {
+            return;
+          }
+
+          this.loaded = replace ? res.items : [...this.loaded, ...res.items];
+          this.page = res.page;
+          this.hasMore.set(res.hasNext);
+          this.shown.set(this.loaded.length);
+          this.total.set(res.totalCount);
+          this.loadingMore.set(false);
+          this.data.set(this.props());
+        },
+        error: () => {
+          if (request !== this.latestRequest) {
+            return;
+          }
+
+          this.loadingMore.set(false);
+          this.moreError.set(
+            replace ? 'تعذر تحميل البلاغات. حاول تاني.' : 'تعذر تحميل بلاغات أكثر. حاول تاني.'
+          );
+
+          if (replace) {
+            this.loaded = [];
+            this.shown.set(0);
+            this.total.set(0);
+            this.hasMore.set(false);
+            this.data.set(this.props());
+          }
         }
-        this.moreError.set('تعذر تحميل بلاغات أكثر. حاول تاني.');
-      }
-    });
+      });
+  }
+
+  /** The design's controls, as the query the API takes. */
+  private query(): {
+    search?: string;
+    governorate?: string;
+    ageFrom?: number;
+    ageTo?: number;
+    sinceDays?: number;
+    olderThanDays?: number;
+    excludeResolved: boolean;
+  } {
+    const q = (this.filters.q ?? '').trim();
+    const gov = this.filters.gov ?? '';
+    const age = this.filters.age ? AGE_BUCKETS[this.filters.age] : undefined;
+    const since = this.filters.since ? SINCE_BUCKETS[this.filters.since] : undefined;
+
+    return {
+      search: q || undefined,
+      governorate: gov || undefined,
+      ageFrom: age?.[0],
+      ageTo: age?.[1],
+      sinceDays: since?.sinceDays,
+      olderThanDays: since?.olderThanDays,
+      excludeResolved: true
+    };
+  }
+
+  /** The cases plus the numbers and the callback the design's list component needs. */
+  private props(): Record<string, unknown> {
+    return {
+      cases: this.loaded.map((r, i) => toCase(r, i + 1)),
+      total: this.total(),
+      serverFiltered: true,
+      onFilterChange: this.onFilterChange
+    };
   }
 }

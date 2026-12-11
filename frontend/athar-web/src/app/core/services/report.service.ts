@@ -52,6 +52,9 @@ export class ReportService {
     if (query.gender) params = params.set('gender', query.gender);
     if (query.ageFrom != null) params = params.set('ageFrom', query.ageFrom);
     if (query.ageTo != null) params = params.set('ageTo', query.ageTo);
+    if (query.sinceDays != null) params = params.set('sinceDays', query.sinceDays);
+    if (query.olderThanDays != null) params = params.set('olderThanDays', query.olderThanDays);
+    if (query.excludeResolved) params = params.set('excludeResolved', true);
 
     params = params.set('page', query.page ?? 1).set('pageSize', query.pageSize ?? 9);
 
