@@ -58,15 +58,19 @@ public static class ReportMapper
     /// </summary>
     public static PublicReportDto ToPublicDto(Report report, IPublicIdCodec publicIds)
     {
+        // A closed case (child found) stays in the public list as «حالة مغلقة»:
+        // age and governorate only, without the child's name or photo, and no public page.
+        var closed = report.Status == ReportStatus.Resolved;
+
         return new PublicReportDto
         {
             PublicId = publicIds.Encode(report.Id),
-            ChildName = report.ChildName,
+            ChildName = closed ? string.Empty : report.ChildName,
             Age = report.Age ?? (report.BirthYear is int year ? Math.Max(0, DateTime.UtcNow.Year - year) : null),
             Governorate = report.Governorate,
             IncidentDate = report.IncidentDate,
-            PhotoUrls = PhotoUrls(report),
-            PhotoUrl = PhotoUrls(report).FirstOrDefault(),
+            PhotoUrls = closed ? new List<string>() : PhotoUrls(report),
+            PhotoUrl = closed ? null : PhotoUrls(report).FirstOrDefault(),
             Status = report.Status
         };
     }

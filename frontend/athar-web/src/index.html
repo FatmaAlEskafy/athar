@@ -10,20 +10,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-  <script>
-    // Apply the saved light/dark choice before the first paint, so a reload in
-    // dark mode never flashes the light theme. ThemeService reads the same key.
-    (function () {
-      try {
-        var stored = localStorage.getItem('athar-theme');
-        if (stored === 'dark') {
-          document.documentElement.setAttribute('data-theme', 'dark');
-        }
-      } catch (e) {
-        /* storage disabled: stay on the light theme */
-      }
-    })();
-  </script>
 </head>
 <body>
   <app-root></app-root>

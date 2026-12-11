@@ -1,4 +1,5 @@
-/* ==========================================================================
+/* ===================================================================}
+
    Athar design system (version 4) as CSS tokens and components.
    Every component class starts with .at- , as the system specifies.
    ========================================================================== */
@@ -89,7 +90,8 @@
   --space-16: 64px;
 }
 
-/* ==========================================================================
+/* ===================================================================}
+
    Dark theme.
    Same design system and the same class names: only the token values change,
    so every .at- class follows. The header toggle writes data-theme on <html>
@@ -1476,7 +1478,8 @@ textarea.at-input {
   .at-closing h2 { font-size: 26px; line-height: 38px; }
 }
 
-/* ==========================================================================
+/* ===================================================================}
+
    Photo picker and thumbnails (report form and case gallery).
    ========================================================================== */
 .at-file {
@@ -1540,7 +1543,8 @@ textarea.at-input {
   background: var(--error);
 }
 
-/* ==========================================================================
+/* ===================================================================}
+
    Case history timeline (authority case page).
    ========================================================================== */
 .at-timeline {
@@ -1571,4 +1575,19 @@ textarea.at-input {
 
 .at-timeline__item:last-child {
   padding-bottom: 0;
+}
+
+/* ---------- Design pages: desktop and mobile versions ----------
+   Every design page renders its desktop layout in .rsp-desk and its mobile layout in
+   .rsp-mob; only one shows, switching at 600px like the design. */
+@media (max-width: 600px) {
+  .rsp-desk {
+    display: none !important;
+  }
+}
+
+@media (min-width: 601px) {
+  .rsp-mob {
+    display: none !important;
+  }
 }

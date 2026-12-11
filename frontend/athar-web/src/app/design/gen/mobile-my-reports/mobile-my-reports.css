@@ -1,0 +1,47 @@
+/*scope-start*/@media (max-width:600px){
+body{margin:0}
+a{color:inherit}a:hover{opacity:.85}
+/*ath-btn-start*/
+.ath-btn{transition:background-color 220ms ease,border-color 220ms ease,color 220ms ease,box-shadow 220ms ease}
+.ath-btn-gold:hover{background:#c49246 !important;border-color:#c49246 !important;box-shadow:0 1px 2px rgba(11,31,58,0.08),0 3px 8px rgba(11,31,58,0.08)}
+.ath-btn-navy:hover{background:#16305a !important;border-color:#16305a !important;box-shadow:0 1px 2px rgba(11,31,58,0.1),0 3px 8px rgba(11,31,58,0.12)}
+.ath-btn-outline:hover{border-color:#8a6531 !important;color:#8a6531 !important}
+.ath-btn:focus-visible{outline:2px solid #d4a359;outline-offset:3px}
+@media (prefers-reduced-motion: reduce){.ath-btn{transition:none}}
+/*ath-btn-end*/
+/*mr-start*/
+.mr-wrap{max-width:1200px;margin:0 auto;padding-inline:32px;box-sizing:border-box}
+.mr-crumb a:hover{color:#0b1f3a !important;text-decoration:underline !important;text-underline-offset:4px}
+.mr-btn{transition:background-color 220ms ease,border-color 220ms ease,box-shadow 220ms ease}
+.mr-btn:hover{background:#c49246 !important;border-color:#c49246 !important;box-shadow:0 1px 2px rgba(11,31,58,0.08),0 3px 8px rgba(11,31,58,0.08);opacity:1}
+.mr-chip{transition:background-color 200ms ease,border-color 200ms ease,color 200ms ease}
+.mr-chip[aria-pressed="false"]:hover{border-color:#9aa8ba !important;opacity:1}
+.mr-chip[aria-pressed="true"]{background:#0b1f3a !important;border-color:#0b1f3a !important;color:#ffffff !important}
+.mr-chip{flex:none;white-space:nowrap}
+.mr-chips{scrollbar-width:none;-ms-overflow-style:none}
+.mr-chips::-webkit-scrollbar{display:none}
+.mr-chip[aria-pressed="true"] .mr-count{background:rgba(255,255,255,0.16) !important;color:#ffffff !important}
+.mr-link{color:#0b1f3a;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(212,163,89,0.8)}
+.mr-link:hover{color:#8a6531;opacity:1}
+.mr-out{transition:border-color 220ms ease,color 220ms ease}
+.mr-out:hover{border-color:#8a6531 !important;color:#8a6531 !important;opacity:1}
+.mr-out .mr-arrow{transition:transform 220ms ease}
+.mr-out:hover .mr-arrow{transform:translateX(-4px)}
+.mr-btn:focus-visible,.mr-chip:focus-visible,.mr-link:focus-visible,.mr-out:focus-visible{outline:2px solid #d4a359;outline-offset:3px}
+.mr-steps{margin:0;padding:0;list-style:none;display:flex}
+.mr-step{position:relative;flex:1 1 0;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.mr-step:last-child{flex:none}
+.mr-step::before{content:"";position:absolute;top:5px;inset-inline-start:12px;inset-inline-end:0;height:2px;background:#e3e7ed}
+.mr-step:last-child::before{display:none}
+.mr-step[data-ln="on"]::before{background:#0b1f3a}
+.mr-dot{position:relative;z-index:1;width:12px;height:12px;box-sizing:border-box;border-radius:9999px;background:#ffffff;border:2px solid #cfd7e1}
+.mr-step[data-s="done"] .mr-dot{background:#0b1f3a;border-color:#0b1f3a}
+.mr-step[data-s="cur"] .mr-dot{background:#d4a359;border-color:#d4a359;box-shadow:0 0 0 4px rgba(212,163,89,0.22)}
+.mr-lbl{font-size:13px;line-height:20px;color:#8a94a3;white-space:nowrap}
+.mr-step[data-s="done"] .mr-lbl{color:#3f4a5a}
+.mr-step[data-s="cur"] .mr-lbl{color:#0b1f3a;font-weight:700}
+@media (prefers-reduced-motion: reduce){.mr-btn,.mr-chip,.mr-out,.mr-out .mr-arrow{transition:none}}
+.mr-wrap{padding-inline:20px}.mr-hero-h{font-size:34px !important;line-height:48px !important}.mr-hero-in{min-height:0 !important;padding-block:32px 36px !important}.mr-card-top{grid-template-columns:56px minmax(0,1fr) !important}.mr-status{grid-column:1 / -1;justify-self:start}.mr-thumb{width:56px !important;height:56px !important}.mr-card{padding:20px !important}.mr-foot{flex-direction:column !important;align-items:flex-start !important}.mr-main{padding-block:28px 64px !important}.mr-sep{display:none}.mr-chips{flex-wrap:nowrap !important;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;margin-inline:-20px;padding:4px 20px;scroll-padding-inline:20px}
+.mr-lbl{font-size:12px;white-space:normal}
+/*mr-end*/
+}/*scope-end*/

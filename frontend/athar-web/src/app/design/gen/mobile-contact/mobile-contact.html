@@ -1,0 +1,109 @@
+<div dir="rtl" style="width: 100%; box-sizing: border-box; font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif; color: #0b1f3a; background: #faf8f5; display: flex; flex-direction: column">
+
+
+<section style="position: relative; overflow: hidden; background: #e7eff7; border-bottom: 1px solid #dbe4ee">
+<img src="/design/2a65fe5bafd47b5b0628f4ba0d6b3ff2.png" alt="" aria-hidden="true" style="position: absolute; left: -60px; top: 50%; width: 470px; height: 470px; transform: translateY(-50%); opacity: 0.035; pointer-events: none; user-select: none">
+<div class="cx-wrap cx-hero-in" style="position: relative; min-height: 268px; padding-block: 32px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center">
+<nav aria-label="مسار التنقل" class="cx-crumb" style="margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; line-height: 22px; color: #5b6676">
+<a href="/" style="color: #5b6676; text-decoration: none">الرئيسية</a><span aria-hidden="true" style="color: #9aa5b4">/</span><span aria-current="page" style="color: #0b1f3a; font-weight: 500">تواصل معنا</span>
+</nav>
+<h1 class="cx-h1" style="margin: 0; font-size: 46px; line-height: 62px; font-weight: 700; color: #0b1f3a">تواصل معنا</h1>
+<p style="margin: 8px 0 0; max-width: 760px; font-size: 17px; line-height: 1.85; color: #3f4a5a">لديك استفسار أو تحتاج إلى مساعدة في بلاغ؟ أرسل رسالتك وسنراجعها.</p>
+</div>
+</section>
+
+<main class="cx-main" style="flex-grow: 1; padding-block: 56px 96px">
+<div class="cx-wrap ct-grid" style="display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 48px; align-items: start">
+<form class="ct-card" novalidate aria-labelledby="mb-cx-form-h" style="box-sizing: border-box; padding: 36px; background: #ffffff; border: 1px solid #e3e7ed; border-radius: 20px; box-shadow: 0 18px 44px rgba(11, 31, 58, 0.05); display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 id="mb-cx-form-h" style="margin: 0; font-size: 26px; line-height: 1.45; font-weight: 700; color: #0b1f3a">أرسل لنا رسالة</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.8; color: #5b6676">اختر موضوع رسالتك ليصل استفسارك إلى المكان الصحيح.</p>
+</div>
+@if (v().fromReports) {
+<p role="status" style="margin: 0; display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 10px; background: #f6f1e7; border: 1px solid #ece4d4; font-size: 14px; line-height: 1.8; color: #3f4a5a"><span aria-hidden="true" style="flex: none; margin-top: 3px; display: flex; color: #8a6531"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.6v.4"></path></svg></span><span>جهّزنا الموضوع ورقم البلاغ <span dir="ltr" style="font-weight: 600; color: #0b1f3a">{{ v().reportPrefill }}</span> من صفحة «بلاغاتي». اكتب في رسالتك البيانات التي تريد تصحيحها.</span></p>
+}
+<div class="ct-pair" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<label for="mb-c-name" style="font-size: 14px; line-height: 22px; font-weight: 600; color: #0b1f3a">الاسم<span aria-hidden="true" style="color: #b42318"> *</span></label>
+<input id="mb-c-name" class="ct-input" type="text" autocomplete="name" aria-required="true" [attr.aria-invalid]="v().inv.name" aria-describedby="mb-c-name-err">
+
+<span class="ct-error" id="mb-c-name-err" role="alert"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 3px"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg><span>{{ v().err.name }}</span></span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<label for="mb-c-email" style="font-size: 14px; line-height: 22px; font-weight: 600; color: #0b1f3a">البريد الإلكتروني<span aria-hidden="true" style="color: #b42318"> *</span></label>
+<input id="mb-c-email" class="ct-input" type="email" dir="ltr" autocomplete="email" placeholder="name@example.com" aria-required="true" [attr.aria-invalid]="v().inv.email" aria-describedby="mb-c-email-err" style="text-align: right">
+
+<span class="ct-error" id="mb-c-email-err" role="alert"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 3px"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg><span>{{ v().err.email }}</span></span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<label for="mb-c-topic" style="font-size: 14px; line-height: 22px; font-weight: 600; color: #0b1f3a">موضوع الرسالة<span aria-hidden="true" style="color: #b42318"> *</span></label>
+<select id="mb-c-topic" class="ct-input" [value]="v().topic" (change)="v().pickTopic($event)" aria-required="true" [attr.aria-invalid]="v().inv.topic" aria-describedby="mb-c-topic-err">
+<option value="">اختر الموضوع</option>
+<option value="general">استفسار عام</option>
+<option value="report">مساعدة في تقديم بلاغ</option>
+<option value="correction">تصحيح بيانات بلاغ</option>
+<option value="privacy">استفسار عن الخصوصية</option>
+<option value="feedback">اقتراح أو ملاحظة</option>
+<option value="other">أخرى</option>
+</select>
+
+<span class="ct-error" id="mb-c-topic-err" role="alert"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 3px"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg><span>{{ v().err.topic }}</span></span>
+</div>
+@if (v().showReport) {
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<label for="mb-c-report" style="font-size: 14px; line-height: 22px; font-weight: 600; color: #0b1f3a">رقم البلاغ<span style="font-weight: 400; color: #6b7280"> (اختياري)</span></label>
+<input id="mb-c-report" class="ct-input" type="text" dir="ltr" [value]="v().reportPrefill" (input)="v().setReport($event)" placeholder="ATH-26-0000" [attr.aria-invalid]="v().inv.report" aria-describedby="mb-c-report-hint mb-c-report-err" style="text-align: right">
+<span id="mb-c-report-hint" style="font-size: 13px; line-height: 20px; color: #6b7280">تجده أعلى كارت البلاغ في صفحة «بلاغاتي».</span>
+<span class="ct-error" id="mb-c-report-err" role="alert"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 3px"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg><span>{{ v().err.report }}</span></span>
+</div>
+}
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<label for="mb-c-msg" style="font-size: 14px; line-height: 22px; font-weight: 600; color: #0b1f3a">رسالتك<span aria-hidden="true" style="color: #b42318"> *</span></label>
+<textarea id="mb-c-msg" class="ct-input" rows="6" [attr.placeholder]="v().msgPlaceholder" aria-required="true" [attr.aria-invalid]="v().inv.msg" aria-describedby="mb-c-msg-err"></textarea>
+
+<span class="ct-error" id="mb-c-msg-err" role="alert"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 3px"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg><span>{{ v().err.msg }}</span></span>
+</div>
+<p style="margin: -6px 0 0; font-size: 13px; line-height: 1.8; color: #6b7280">نتعامل مع بياناتك وفق <a class="ct-link" href="/privacy" style="color: #0b1f3a; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(212, 163, 89, 0.8)">سياسة الخصوصية</a>.</p>
+<button type="button" class="ct-submit" (click)="v().submit($event)" style="align-self: flex-start; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 30px; border: 1px solid #d4a359; border-radius: 9999px; background: #d4a359; color: #0b1f3a; font-family: inherit; font-size: 16px; line-height: 24px; font-weight: 700; cursor: pointer">إرسال الرسالة<svg class="ct-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></button>
+@if (v().showReady) {
+<p role="status" style="margin: 0; display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 10px; background: #f6f1e7; border: 1px solid #ece4d4; font-size: 14px; line-height: 1.8; color: #3f4a5a"><span aria-hidden="true" style="flex: none; margin-top: 3px; display: flex; color: #8a6531"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.6v.4"></path></svg></span>البيانات مكتملة، لكن خدمة إرسال الرسائل لم تُفعّل بعد على المنصة.</p>
+}
+</form>
+<aside class="ct-card" aria-labelledby="mb-ct-info-title" style="box-sizing: border-box; padding: 32px; background: #f8f4ec; border: 1px solid #ece4d4; border-radius: 16px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 id="mb-ct-info-title" style="margin: 0; font-size: 22px; line-height: 34px; font-weight: 700; color: #0b1f3a">ابقَ على تواصل</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.75; color: #4b5563">يمكنك التواصل معنا عبر النموذج أو من خلال المعلومات التالية.</p>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px">
+<li style="display: flex; align-items: flex-start; gap: 14px">
+<span aria-hidden="true" style="flex: none; width: 44px; height: 44px; border-radius: 9999px; background: rgba(212, 163, 89, 0.16); color: #8a6531; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M12 11v6M9 14h6"></path></svg></span>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: 15px; line-height: 24px; font-weight: 600; color: #0b1f3a">تريد الإبلاغ عن طفل؟</span>
+<a class="ct-link" href="/report" style="font-size: 14px; line-height: 22px; font-weight: 600; color: #0b1f3a; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(212, 163, 89, 0.8)">سجّل بلاغًا من صفحة «أبلغ الآن»</a>
+</div>
+</li>
+<li style="display: flex; align-items: flex-start; gap: 14px">
+<span aria-hidden="true" style="flex: none; width: 44px; height: 44px; border-radius: 9999px; background: rgba(212, 163, 89, 0.16); color: #8a6531; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"></path><circle cx="4.5" cy="6" r="1"></circle><circle cx="4.5" cy="12" r="1"></circle><circle cx="4.5" cy="18" r="1"></circle></svg></span>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: 15px; line-height: 24px; font-weight: 600; color: #0b1f3a">قدّمت بلاغًا من قبل؟</span>
+<a class="ct-link" href="/my-reports" style="font-size: 14px; line-height: 22px; font-weight: 600; color: #0b1f3a; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(212, 163, 89, 0.8)">تابع حالته من صفحة «بلاغاتي»</a>
+</div>
+</li>
+<li style="display: flex; align-items: flex-start; gap: 14px">
+<span aria-hidden="true" style="flex: none; width: 44px; height: 44px; border-radius: 9999px; background: rgba(212, 163, 89, 0.16); color: #8a6531; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"></path></svg></span>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: 15px; line-height: 24px; font-weight: 600; color: #0b1f3a">في حالات الطوارئ</span>
+<span style="font-size: 14px; line-height: 22px; color: #6b7280">اتصل بالشرطة مباشرة على</span>
+<a class="ct-link cx-tel" href="tel:122" aria-label="اتصل بالشرطة على الرقم 122" style="align-self: flex-start; margin-top: 2px; font-size: 34px; line-height: 1.15; font-weight: 700; color: #8a6531; text-decoration: none; font-variant-numeric: tabular-nums">122</a>
+</div>
+</li>
+</ul>
+<p style="margin: 0; padding-top: 18px; border-top: 1px solid #e6dcc8; font-size: 13px; line-height: 22px; color: #6b7280">أثر منصة للمساعدة والتنسيق ولا تحل محل البلاغ الرسمي لدى الشرطة.</p>
+<p style="margin: 0; display: flex; align-items: center; gap: 10px; font-size: 18px; line-height: 28px; font-weight: 700; color: #8a6531"><img src="/design/2a65fe5bafd47b5b0628f4ba0d6b3ff2.png" alt="" aria-hidden="true" style="width: 32px; height: 32px; display: block">معًا.. نعيد الأمل</p>
+</aside>
+</div>
+</main>
+
+
+</div>

@@ -1,0 +1,424 @@
+<div dir="rtl" style="width: 100%; box-sizing: border-box; font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif; color: #0b2d5b; background: #f9f7f1; display: flex; flex-direction: column">
+
+
+@if (v().isAr) {
+<section dir="rtl" style="position: relative; margin-top: -102px; padding-top: 102px; box-sizing: border-box; min-height: 862px; background: #0b2d5b; color: #ffffff; display: flex; flex-direction: column; overflow: hidden">
+@if (v().hasImage) {
+<img [attr.src]="v().heroImage" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 10% center">
+}
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(0deg, #0b2d5b 0%, rgba(11, 45, 91, 0.92) 40%, rgba(11, 45, 91, 0.55) 58%, rgba(11, 45, 91, 0.1) 76%, rgba(11, 45, 91, 0.45) 100%)"></div>
+@if (v().noImage) {
+<div style="position: relative; z-index: 1; margin: 24px 24px 0; align-self: flex-start; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px dashed rgba(255, 255, 255, 0.7); border-radius: 12px; font-size: 12px; line-height: 18px; color: #ffffff">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-8 8"></path></svg>
+<span>[صورة الهيرو: لحظة عائلية دافئة]</span>
+</div>
+}
+<div style="position: relative; z-index: 1; flex-grow: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 16px; padding: 48px 16px 84px; text-align: right">
+<h1 style="margin: 0; font-size: 38px; line-height: 54px; font-weight: 700; color: #ffffff; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35)">كل بلاغ ممكن يرجع طفل لأهله</h1>
+<p style="margin: 0; font-size: 16px; line-height: 28px; color: #ffffff; text-wrap: balance">أثر منصة تربط بلاغات الأطفال المفقودين بحالات المعثور عليهم، وتوصل المعلومة للجهة المختصة للتحقق وإعادة كل طفل لأسرته بأمان.</p>
+<div style="display: flex; flex-direction: column; gap: 12px; margin-top: 8px">
+<a class="hero-primary" href="/report" style="display: flex; min-height: 50px; align-items: center; justify-content: center; gap: 10px; padding: 13px 30px; box-sizing: border-box; border-radius: 9999px; font-size: 15px; line-height: 22px; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid #d4a359; background: #d4a359; color: #0b1f3a">
+<span>أبلغ الآن</span>
+<svg class="hero-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+</a>
+<a class="hero-secondary" href="/missing" style="display: flex; min-height: 50px; align-items: center; justify-content: center; gap: 10px; padding: 13px 30px; box-sizing: border-box; border-radius: 9999px; font-size: 15px; line-height: 22px; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid rgba(255, 255, 255, 0.6); background: transparent; color: #ffffff">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+<span>ابحث عن طفل</span>
+</a>
+</div>
+</div>
+<a class="hero-down" href="#mqa-ar" aria-label="انتقل إلى المحتوى"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17"></path><path d="M6 14l6 6 6-6"></path></svg></a>
+</section>
+<section class="qa-section" id="mqa-ar" dir="rtl" aria-labelledby="qa-title-ar" style="background: #faf8f5; padding: 56px 16px">
+<div style="max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 44px">
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; text-align: start">
+<h2 id="qa-title-ar" style="margin: 0; font-size: 26px; line-height: 38px; font-weight: 700; color: #0b1f3a">كيف يمكنك مساعدتنا؟</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.7; white-space: nowrap; color: #6b7280">خطوات بسيطة تعيد الأمل وتقرّب الطفل من أسرته</p>
+</div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px">
+<article class="qa-card qa-card-gold" style="box-sizing: border-box; height: 100%; padding: 26px 20px; border-radius: 22px; background: #fdf8f0; border: 1px solid #e2e8f0; border-top: 4px solid #d4a359; box-shadow: 0 4px 18px rgba(11, 31, 58, 0.05); display: flex; flex-direction: column; gap: 32px">
+<div style="align-self: center; width: 160px"><img src="/design/3a31093e46031920c851adf20017a5d0.png" alt="" style="width: 160px; height: 173px; display: block; object-fit: contain"></div>
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 16px">
+<h3 style="margin: 0; font-size: 26px; line-height: 38px; font-weight: 700; color: #0b1f3a">طفل مفقود؟</h3>
+<p style="margin: 0; font-size: 16px; line-height: 28px; color: #4b5563">سجّل بيانات الطفل المفقود ومواصفاته بدقة لمساعدتنا في البحث عن حالات التطابق المحتملة.</p>
+<ul style="margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px">
+<li style="display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 26px; color: #0b1f3a"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex: none; margin-top: 4px"><circle cx="10" cy="10" r="10" fill="rgba(212, 163, 89, 0.3)"></circle><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#0b1f3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>أدخل البيانات وصورة حديثة للطفل.</span></li>
+<li style="display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 26px; color: #0b1f3a"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex: none; margin-top: 4px"><circle cx="10" cy="10" r="10" fill="rgba(212, 163, 89, 0.3)"></circle><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#0b1f3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>يصلك تواصل عند وجود تطابق.</span></li>
+</ul>
+</div>
+<a class="qa-btn qa-btn-gold" href="/report" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 10px 24px; box-sizing: border-box; border: 1px solid transparent; border-radius: 9999px; background: #d4a359; color: #0b1f3a; font-size: 14px; line-height: 22px; font-weight: 600; text-decoration: none; white-space: nowrap">
+<span>تقديم بلاغ عن طفل مفقود</span>
+<svg class="qa-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+</a>
+</article>
+<article class="qa-card qa-card-navy" style="box-sizing: border-box; height: 100%; padding: 26px 20px; border-radius: 22px; background: #ffffff; border: 1px solid #e2e8f0; border-top: 4px solid #0b1f3a; box-shadow: 0 4px 18px rgba(11, 31, 58, 0.05); display: flex; flex-direction: column; gap: 32px">
+<div style="align-self: center; width: 160px"><img src="/design/8478e76eaa63bbc08daa3b3789c370bb.png" alt="" style="width: 160px; height: 162px; display: block; object-fit: contain"></div>
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 16px">
+<h3 style="margin: 0; font-size: 26px; line-height: 38px; font-weight: 700; color: #0b1f3a">عثرت على طفل؟</h3>
+<p style="margin: 0; font-size: 16px; line-height: 28px; color: #4b5563">ساهم في تسجيل بيانات الطفل ومكان العثور عليه لمساعدتنا في الوصول إلى أسرته.</p>
+<ul style="margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px">
+<li style="display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 26px; color: #0b1f3a"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex: none; margin-top: 4px"><circle cx="10" cy="10" r="10" fill="rgba(11, 31, 58, 0.1)"></circle><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#0b1f3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>حدّد مكان ووقت العثور بدقة.</span></li>
+<li style="display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 26px; color: #0b1f3a"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex: none; margin-top: 4px"><circle cx="10" cy="10" r="10" fill="rgba(11, 31, 58, 0.1)"></circle><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#0b1f3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>بلاغك آمن ولا يظهر للعامة.</span></li>
+</ul>
+</div>
+<a class="qa-btn qa-btn-navy" href="/report" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 10px 24px; box-sizing: border-box; border: 1px solid transparent; border-radius: 9999px; background: #0b1f3a; color: #ffffff; font-size: 14px; line-height: 22px; font-weight: 600; text-decoration: none; white-space: nowrap">
+<span>تقديم بلاغ عن طفل معثور عليه</span>
+<svg class="qa-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+</a>
+</article>
+</div>
+</div>
+</section>
+<section id="how" dir="rtl" aria-labelledby="hw-title-ar" style="position: relative; overflow: hidden; background: #0b1f3a; color: #ffffff">
+<img src="/design/4e9a5f8f942b5f90df6354f8fb97ab1d.jpg" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% center">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 31, 58, 0.92) 0%, rgba(11, 31, 58, 0.82) 40%, rgba(11, 31, 58, 0.9) 100%)"></div>
+<div style="position: relative; padding: 64px 20px; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h2 id="hw-title-ar" style="margin: 0; font-size: 30px; line-height: 44px; font-weight: 700; color: #ffffff">كيف يعمل أثر؟</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.8; color: rgba(255, 255, 255, 0.84)">رحلة منظمة من تسجيل البلاغ وحتى لمّ الشمل، نرافقك فيها خطوة بخطوة لنعيد الأمل لكل عائلة.</p>
+</div>
+<ol class="hwm-list" [attr.data-step]="v().hwmStep" aria-label="خطوات العمل" style="list-style: none; margin: 0; padding: 0">
+<li class="hwm-step">
+<span class="hwm-dot" aria-hidden="true"></span>
+<h3 style="margin: 0; display: flex; align-items: baseline; gap: 10px; font-size: 20px; line-height: 32px; font-weight: 600; color: #ffffff"><span style="font-size: 15px; font-weight: 600; color: #d4a359; font-variant-numeric: tabular-nums">01</span><span>تسجيل البلاغ</span></h3>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.75; color: rgba(255, 255, 255, 0.86)">سجّل بيانات الطفل المفقود أو المعثور عليه، وأدخل التفاصيل والصور المتاحة بدقة.</p>
+</li>
+<li class="hwm-step">
+<span class="hwm-dot" aria-hidden="true"></span>
+<h3 style="margin: 0; display: flex; align-items: baseline; gap: 10px; font-size: 20px; line-height: 32px; font-weight: 600; color: #ffffff"><span style="font-size: 15px; font-weight: 600; color: #d4a359; font-variant-numeric: tabular-nums">02</span><span>المطابقة الذكية</span></h3>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.75; color: rgba(255, 255, 255, 0.86)">يقارن النظام الذكي بيانات البلاغ وصورته فوراً بكافة البلاغات المسجلة، لتحديد أي حالات تشابه محتملة.</p>
+</li>
+<li class="hwm-step">
+<span class="hwm-dot" aria-hidden="true"></span>
+<h3 style="margin: 0; display: flex; align-items: baseline; gap: 10px; font-size: 20px; line-height: 32px; font-weight: 600; color: #ffffff"><span style="font-size: 15px; font-weight: 600; color: #d4a359; font-variant-numeric: tabular-nums">03</span><span>التحقق من التطابق</span></h3>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.75; color: rgba(255, 255, 255, 0.86)">تراجع الجهات المختصة والشركاء كل تطابق محتمل بدقة، للتأكد من الهوية قبل اتخاذ أي إجراء.</p>
+</li>
+<li class="hwm-step">
+<span class="hwm-dot" aria-hidden="true"></span>
+<h3 style="margin: 0; display: flex; align-items: baseline; gap: 10px; font-size: 20px; line-height: 32px; font-weight: 600; color: #ffffff"><span style="font-size: 15px; font-weight: 600; color: #d4a359; font-variant-numeric: tabular-nums">04</span><span>متابعة البلاغ</span></h3>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.75; color: rgba(255, 255, 255, 0.86)">تتابع حالة بلاغك ومراحل مراجعته من صفحة «بلاغاتي» حتى إغلاقه.</p>
+</li>
+</ol>
+</div>
+</section>
+<section class="lr-sec" id="missing" dir="rtl" [attr.data-filter]="v().repFilter" aria-labelledby="lr-title-ar" style="padding: 56px 16px">
+<div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 id="lr-title-ar" style="margin: 0; font-size: 28px; line-height: 40px; font-weight: 700; color: #0b1f3a">أحدث البلاغات</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.7; color: #6b7280">كل معلومة قد تكون خطوة أقرب لعودة طفل إلى أسرته.</p>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 24px"><div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">
+<div role="group" aria-label="تصفية البلاغات" style="display: flex; gap: 4px; padding: 4px; border-radius: 9999px; background: #ffffff; border: 1px solid #e6e1d8; align-self: stretch">
+<button type="button" class="lr-tab" [attr.aria-pressed]="v().fIsAll" (click)="v().fAll($event)" [attr.style]="'flex: 1 1 0; min-height: 38px; padding: 0 10px; border: none; border-radius: 9999px; background: ' + (v().tabBg1) + '; color: ' + (v().tabFg1) + '; font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 600; cursor: pointer; white-space: nowrap'">الكل</button><button type="button" class="lr-tab" [attr.aria-pressed]="v().fIsSearch" (click)="v().fSearch($event)" [attr.style]="'flex: 1 1 0; min-height: 38px; padding: 0 10px; border: none; border-radius: 9999px; background: ' + (v().tabBg2) + '; color: ' + (v().tabFg2) + '; font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 600; cursor: pointer; white-space: nowrap'">قيد البحث</button><button type="button" class="lr-tab" [attr.aria-pressed]="v().fIsFound" (click)="v().fFound($event)" [attr.style]="'flex: 1 1 0; min-height: 38px; padding: 0 10px; border: none; border-radius: 9999px; background: ' + (v().tabBg3) + '; color: ' + (v().tabFg3) + '; font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 600; cursor: pointer; white-space: nowrap'">تم العثور عليهم</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+@for (r of v().repAr; track $index) {
+@if (r.linked) {
+<a class="lr-card" [attr.data-k]="r.k" [attr.href]="r.href || '/missing'" style="box-sizing: border-box; display: flex; align-items: stretch; min-height: 132px; background: #ffffff; border: 1px solid #e6e1d8; border-radius: 18px; overflow: hidden; color: inherit; text-decoration: none">
+<div style="flex-shrink: 0; width: 104px; background: #e4ebf4"><img [attr.src]="r.photo" [attr.alt]="r.alt" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%"></div>
+<div style="flex: 1 1 auto; min-width: 0; padding: 12px 14px; display: flex; flex-direction: column; justify-content: center; gap: 2px">
+<h3 style="margin: 0; font-size: 17px; line-height: 28px; font-weight: 700; color: #0b1f3a">{{ r.name }}</h3>
+<p style="margin: 0; font-size: 14px; line-height: 22px; color: #4b5563">{{ r.meta }}</p>
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; color: #6b7280"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>{{ r.time }}</span>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px">
+<span class="lr-badge" [attr.data-status]="r.status" style="padding: 2px 10px; border-radius: 9999px; font-size: 12px; line-height: 20px; font-weight: 600">{{ r.badge }}</span>
+<span class="lr-more" style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; font-weight: 600; color: #0b2d5b">عرض التفاصيل<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></span>
+</div>
+</div>
+</a>
+}
+@if (r.closed) {
+<div class="lr-card lr-closed" [attr.data-k]="r.k" style="box-sizing: border-box; display: flex; align-items: stretch; min-height: 132px; background: #ffffff; border: 1px solid #e6e1d8; border-radius: 18px; overflow: hidden; color: inherit; text-decoration: none">
+<div style="flex-shrink: 0; width: 104px; background: #e4ebf4"><img [attr.src]="r.photo" [attr.alt]="r.alt" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%"></div>
+<div style="flex: 1 1 auto; min-width: 0; padding: 12px 14px; display: flex; flex-direction: column; justify-content: center; gap: 2px">
+<h3 style="margin: 0; font-size: 17px; line-height: 28px; font-weight: 700; color: #0b1f3a">{{ r.name }}</h3>
+<p style="margin: 0; font-size: 14px; line-height: 22px; color: #4b5563">{{ r.meta }}</p>
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; color: #6b7280"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>{{ r.time }}</span>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px">
+<span class="lr-badge" [attr.data-status]="r.status" style="padding: 2px 10px; border-radius: 9999px; font-size: 12px; line-height: 20px; font-weight: 600">{{ r.badge }}</span>
+</div>
+</div>
+</div>
+}
+}
+</div>
+</div>
+<a class="lr-allbtn" href="/missing" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border: 1.5px solid #0b1f3a; border-radius: 9999px; background: transparent; color: #0b1f3a; font-size: 15px; line-height: 22px; font-weight: 600; text-decoration: none; white-space: nowrap; align-self: stretch"><span>عرض كل البلاغات</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></a>
+<div class="lr-map" style="position: relative; flex: 1 1 auto; box-sizing: border-box; border-radius: 22px; background: radial-gradient(ellipse 80% 70% at 50% 40%, #13305a 0%, #0b1f3a 70%); color: #ffffff; padding: 20px 16px 18px; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+<h3 style="margin: 0; font-size: 15px; line-height: 24px; font-weight: 600; color: rgba(255, 255, 255, 0.9)">مواقع البلاغات حسب المحافظة</h3>
+<div style="display: flex; align-items: center; gap: 14px; font-size: 13px; line-height: 20px; color: rgba(255, 255, 255, 0.72)">
+<span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 9999px; background: #d4a359"></span>قيد البحث</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 9999px; background: #9fb6d3"></span>تم العثور</span>
+</div>
+</div>
+<div style="flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 0">
+<svg viewBox="-26 -26 499 446" role="img" aria-label="خريطة مصر توضح محافظات أحدث البلاغات" style="display: block; width: 100%; height: auto; max-height: 380px; direction: ltr">
+<path d="M20.9 398.0 L20.9 98.0 L12.2 70.0 L19.1 38.0 L26.1 14.0 L66.1 16.0 L97.4 22.8 L125.3 36.0 L156.6 42.8 L179.2 38.0 L191.4 30.0 L198.4 24.8 L208.8 19.2 L222.7 17.2 L236.6 15.2 L257.5 17.2 L274.9 26.8 L288.8 34.8 L309.7 33.2 L330.6 29.2 L341.7 25.2 L353.2 54.0 L365.4 98.0 L359.1 116.0 L351.5 150.0 L342.8 168.0 L330.6 160.0 L318.4 144.0 L302.8 120.0 L290.6 96.0 L284.3 79.2 L276.7 94.0 L285.4 114.0 L294.1 134.0 L309.7 160.0 L327.1 190.0 L334.1 210.0 L344.5 234.0 L358.4 262.0 L368.9 282.0 L381.1 306.0 L386.3 322.0 L389.8 342.0 L396.7 358.0 L414.1 376.0 L435.0 398.0 Z" fill="rgba(255,255,255,0.045)" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" stroke-linejoin="round"></path>
+<path d="M245.3 396.0 L264.5 382.0 L285.4 362.0 L294.1 336.0 L288.8 340.0 L271.4 360.0 L254.0 376.0 Z" fill="rgba(159,182,211,0.22)"></path>
+<path d="M243.6 398.0 L254.0 374.0 L285.4 346.0 L295.8 314.0 L294.1 278.0 L285.4 250.0 L288.8 232.0 L271.4 222.0 L254.0 216.0 L236.6 190.8 L224.5 170.0 L221.0 154.0 L227.9 130.0 L233.2 115.2 L236.6 94.0 L237.7 76.0 L235.9 70.0" fill="none" stroke="rgba(159,182,211,0.45)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M235.9 70.0 L226.2 56.0 L215.8 38.0 L208.8 21.2" fill="none" stroke="rgba(159,182,211,0.45)" stroke-width="1.2" stroke-linecap="round"></path>
+<path d="M235.9 70.0 L240.1 54.0 L247.1 38.0 L257.5 18.8" fill="none" stroke="rgba(159,182,211,0.45)" stroke-width="1.2" stroke-linecap="round"></path>
+<text x="111.4" y="-8.0" text-anchor="middle" font-size="10" fill="#ffffff" fill-opacity="0.32">البحر المتوسط</text>
+<text x="389.8" y="214.0" text-anchor="middle" font-size="10" fill="#ffffff" fill-opacity="0.32" transform="rotate(62 389.8 214.0)">البحر الأحمر</text>
+<g class="lr-pin" data-status="search"><circle cx="235.9" cy="190.8" r="3.2" fill="#d4a359" fill-opacity="0.75"></circle></g>
+<g class="lr-pin" data-status="search"><circle cx="221.0" cy="154.0" r="3.2" fill="#d4a359" fill-opacity="0.75"></circle></g>
+<g class="lr-pin" data-status="found"><circle cx="254.0" cy="215.6" r="3.2" fill="#9fb6d3" fill-opacity="0.75"></circle></g>
+<g class="lr-pin" data-status="search"><circle cx="247.1" cy="54.8" r="3.2" fill="#d4a359" fill-opacity="0.75"></circle></g>
+<g class="lr-pin" data-status="search"><circle cx="295.8" cy="314.4" r="3.2" fill="#d4a359" fill-opacity="0.75"></circle></g>
+<g class="lr-pin" data-status="found"><circle cx="211.2" cy="36.8" r="3.2" fill="#9fb6d3" fill-opacity="0.75"></circle></g>
+<g class="lr-pin" data-status="search"><circle cx="289.5" cy="231.6" r="3.2" fill="#d4a359" fill-opacity="0.75"></circle></g>
+<g class="lr-pin" data-status="search"><circle cx="224.1" cy="105.6" r="3.2" fill="#d4a359" fill-opacity="0.75"></circle></g>
+<g class="lr-pin" data-status="found"><circle cx="273.9" cy="54.0" r="3.2" fill="#9fb6d3" fill-opacity="0.75"></circle></g>
+<g class="lr-pin" data-status="search"><circle cx="327.5" cy="187.6" r="3.2" fill="#d4a359" fill-opacity="0.75"></circle></g>
+<g class="lr-pin" data-k="1" data-status="search"><circle class="lr-pulse" cx="229.7" cy="46.4" r="6" fill="none" stroke="#d4a359" stroke-width="1.5"></circle><circle class="lr-halo" cx="229.7" cy="46.4" r="13" fill="#d4a359" fill-opacity="0.22" stroke="#d4a359" stroke-opacity="0.6" stroke-width="1"></circle><circle cx="229.7" cy="46.4" r="5.5" fill="#d4a359" stroke="#0b1f3a" stroke-width="2"></circle><text class="lr-lab" x="217.7" y="50.4" text-anchor="end" font-size="11" font-weight="500" fill="#ffffff">الغربية</text></g>
+<g class="lr-pin" data-k="2" data-status="search"><circle class="lr-halo" cx="238.0" cy="76.0" r="13" fill="#d4a359" fill-opacity="0.22" stroke="#d4a359" stroke-opacity="0.6" stroke-width="1"></circle><circle cx="238.0" cy="76.0" r="5.5" fill="#d4a359" stroke="#0b1f3a" stroke-width="2"></circle><text class="lr-lab" x="250.0" y="88.0" text-anchor="start" font-size="11" font-weight="500" fill="#ffffff">القاهرة</text></g>
+<g class="lr-pin" data-k="3" data-status="search"><circle class="lr-halo" cx="242.9" cy="36.4" r="13" fill="#d4a359" fill-opacity="0.22" stroke="#d4a359" stroke-opacity="0.6" stroke-width="1"></circle><circle cx="242.9" cy="36.4" r="5.5" fill="#d4a359" stroke="#0b1f3a" stroke-width="2"></circle><text class="lr-lab" x="254.9" y="30.4" text-anchor="start" font-size="11" font-weight="500" fill="#ffffff">الدقهلية</text></g>
+<g class="lr-pin" data-k="4" data-status="found"><circle class="lr-halo" cx="192.1" cy="30.0" r="13" fill="#9fb6d3" fill-opacity="0.22" stroke="#9fb6d3" stroke-opacity="0.6" stroke-width="1"></circle><circle cx="192.1" cy="30.0" r="5.5" fill="#9fb6d3" stroke="#0b1f3a" stroke-width="2"></circle><text class="lr-lab" x="180.1" y="22.0" text-anchor="end" font-size="11" font-weight="500" fill="#ffffff">الإسكندرية</text></g>
+</svg>
+</div>
+<p style="margin: 0; font-size: 12px; line-height: 18px; color: rgba(255, 255, 255, 0.55)">المواقع تقريبية على مستوى المحافظة فقط</p>
+</div></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 0; text-align: center">
+<p style="margin: 0; display: inline-flex; align-items: flex-start; gap: 8px; max-width: 760px; font-size: 14px; line-height: 22px; color: #4b5563; text-align: start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a6531" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"></path><path d="M9 12l2 2 4-4"></path></svg><span>لا نعرض للعامة أي تفاصيل تعريفية دقيقة مثل العلامات المميزة أو الملابس، وبلاغات الأطفال المعثور عليهم لا تظهر للعامة أبدًا.</span></p>
+</div>
+</div>
+</section>
+
+
+
+
+
+
+
+
+
+<section class="cta-sec" dir="rtl" aria-labelledby="cta-title-ar" style="position: relative; overflow: hidden; background: #f8f4ec; border-top: 1px solid rgba(11, 31, 58, 0.08); padding: 72px 20px 80px">
+<img src="/design/2a65fe5bafd47b5b0628f4ba0d6b3ff2.png" alt="" aria-hidden="true" style="position: absolute; inset-inline-end: -150px; top: -90px; width: 380px; height: 380px; opacity: 0.06; pointer-events: none; user-select: none">
+<div style="position: relative; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
+<div style="flex: 0 1 auto; min-width: 0; max-width: 576px; display: flex; flex-direction: column; gap: 18px; text-align: start">
+<h2 id="cta-title-ar" style="margin: 0; max-width: 320px; font-size: 32px; line-height: 1.3; font-weight: 500; color: #0b1f3a; text-wrap: balance">بجهودنا المشتركة تكتمل العائلات</h2>
+<p style="margin: 0; max-width: none; font-size: 15px; line-height: 1.85; color: #5b6472; text-wrap: pretty">سواء كنت تبحث عن طفل مفقود أو عثرت على طفل تائه، مساهمتك قد تصنع الفارق.</p>
+</div>
+<div style="display: flex; gap: 12px; flex-shrink: 0; flex-direction: column; align-items: stretch">
+<a class="cta-btn cta-primary" href="/report" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 26px; border-radius: 9999px; font-size: 14px; line-height: 22px; font-weight: 600; text-decoration: none; white-space: nowrap; background: #d4a359; color: #0b1f3a; border: 1px solid #d4a359"><span>أبلغ عن طفل مفقود</span><svg class="cta-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></a>
+<a class="cta-btn cta-secondary" href="/report" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 26px; border-radius: 9999px; font-size: 14px; line-height: 22px; font-weight: 600; text-decoration: none; white-space: nowrap; background: transparent; color: #0b1f3a; border: 1px solid rgba(11, 31, 58, 0.35)"><span>عثرت على طفل</span><svg class="cta-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></a>
+</div>
+</div>
+</section>
+}
+@if (v().isEn) {
+<section dir="ltr" style="position: relative; margin-top: -102px; padding-top: 102px; box-sizing: border-box; min-height: 862px; background: #0b2d5b; color: #ffffff; display: flex; flex-direction: column; overflow: hidden">
+@if (v().hasImage) {
+<img [attr.src]="v().heroImage" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 10% center; transform: scaleX(-1)">
+}
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(0deg, #0b2d5b 0%, rgba(11, 45, 91, 0.92) 40%, rgba(11, 45, 91, 0.55) 58%, rgba(11, 45, 91, 0.1) 76%, rgba(11, 45, 91, 0.45) 100%)"></div>
+@if (v().noImage) {
+<div style="position: relative; z-index: 1; margin: 24px 24px 0; align-self: flex-start; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px dashed rgba(255, 255, 255, 0.7); border-radius: 12px; font-size: 12px; line-height: 18px; color: #ffffff">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-8 8"></path></svg>
+<span>[Hero photo: a warm family moment]</span>
+</div>
+}
+<div style="position: relative; z-index: 1; flex-grow: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 16px; padding: 48px 16px 84px; text-align: left">
+<h1 style="margin: 0; font-size: 38px; line-height: 54px; font-weight: 700; color: #ffffff; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35)">Every Report Can Bring a Child Home</h1>
+<p style="margin: 0; font-size: 16px; line-height: 28px; color: #ffffff; text-wrap: balance">Athar is a platform that links reports of missing children with cases of children who have been found, and passes the information to the competent authority for verification and for bringing each child back to their family safely.</p>
+<div style="display: flex; flex-direction: column; gap: 12px; margin-top: 8px">
+<a class="hero-primary" href="/report" style="display: flex; min-height: 50px; align-items: center; justify-content: center; gap: 10px; padding: 13px 30px; box-sizing: border-box; border-radius: 9999px; font-size: 15px; line-height: 22px; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid #d4a359; background: #d4a359; color: #0b1f3a">
+<span>Report Now</span>
+<svg class="hero-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+</a>
+<a class="hero-secondary" href="/missing" style="display: flex; min-height: 50px; align-items: center; justify-content: center; gap: 10px; padding: 13px 30px; box-sizing: border-box; border-radius: 9999px; font-size: 15px; line-height: 22px; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid rgba(255, 255, 255, 0.6); background: transparent; color: #ffffff">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+<span>Find a Child</span>
+</a>
+</div>
+</div>
+<a class="hero-down" href="#mqa-en" aria-label="Scroll to content"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17"></path><path d="M6 14l6 6 6-6"></path></svg></a>
+</section>
+<section class="qa-section" id="mqa-en" dir="ltr" aria-labelledby="qa-title-en" style="background: #faf8f5; padding: 56px 16px">
+<div style="max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 44px">
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; text-align: start">
+<h2 id="qa-title-en" style="margin: 0; font-size: 26px; line-height: 38px; font-weight: 700; color: #0b1f3a">How Can You Help Us?</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.7; text-wrap: balance; color: #6b7280">Simple Steps That Restore Hope and Bring the Child Closer to Their Family</p>
+</div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px">
+<article class="qa-card qa-card-gold" style="box-sizing: border-box; height: 100%; padding: 26px 20px; border-radius: 22px; background: #fdf8f0; border: 1px solid #e2e8f0; border-top: 4px solid #d4a359; box-shadow: 0 4px 18px rgba(11, 31, 58, 0.05); display: flex; flex-direction: column; gap: 32px">
+<div style="align-self: center; width: 160px"><img src="/design/3a31093e46031920c851adf20017a5d0.png" alt="" style="width: 160px; height: 173px; display: block; object-fit: contain"></div>
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 16px">
+<h3 style="margin: 0; font-size: 26px; line-height: 38px; font-weight: 700; color: #0b1f3a">Missing Child?</h3>
+<p style="margin: 0; font-size: 16px; line-height: 28px; color: #4b5563">Register the missing child’s details and description accurately to help us look for possible matches.</p>
+<ul style="margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px">
+<li style="display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 26px; color: #0b1f3a"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex: none; margin-top: 4px"><circle cx="10" cy="10" r="10" fill="rgba(212, 163, 89, 0.3)"></circle><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#0b1f3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Add the details and a recent photo.</span></li>
+<li style="display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 26px; color: #0b1f3a"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex: none; margin-top: 4px"><circle cx="10" cy="10" r="10" fill="rgba(212, 163, 89, 0.3)"></circle><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#0b1f3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>You are contacted if there is a match.</span></li>
+</ul>
+</div>
+<a class="qa-btn qa-btn-gold" href="/report" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 10px 24px; box-sizing: border-box; border: 1px solid transparent; border-radius: 9999px; background: #d4a359; color: #0b1f3a; font-size: 14px; line-height: 22px; font-weight: 600; text-decoration: none; white-space: nowrap">
+<span>Report a Missing Child</span>
+<svg class="qa-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+</a>
+</article>
+<article class="qa-card qa-card-navy" style="box-sizing: border-box; height: 100%; padding: 26px 20px; border-radius: 22px; background: #ffffff; border: 1px solid #e2e8f0; border-top: 4px solid #0b1f3a; box-shadow: 0 4px 18px rgba(11, 31, 58, 0.05); display: flex; flex-direction: column; gap: 32px">
+<div style="align-self: center; width: 160px"><img src="/design/8478e76eaa63bbc08daa3b3789c370bb.png" alt="" style="width: 160px; height: 162px; display: block; object-fit: contain"></div>
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 16px">
+<h3 style="margin: 0; font-size: 26px; line-height: 38px; font-weight: 700; color: #0b1f3a">Found a Child?</h3>
+<p style="margin: 0; font-size: 16px; line-height: 28px; color: #4b5563">Help register the child’s details and where they were found, so we can reach their family.</p>
+<ul style="margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px">
+<li style="display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 26px; color: #0b1f3a"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex: none; margin-top: 4px"><circle cx="10" cy="10" r="10" fill="rgba(11, 31, 58, 0.1)"></circle><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#0b1f3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Note where and when they were found.</span></li>
+<li style="display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 26px; color: #0b1f3a"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex: none; margin-top: 4px"><circle cx="10" cy="10" r="10" fill="rgba(11, 31, 58, 0.1)"></circle><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#0b1f3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Your report is safe and never public.</span></li>
+</ul>
+</div>
+<a class="qa-btn qa-btn-navy" href="/report" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 10px 24px; box-sizing: border-box; border: 1px solid transparent; border-radius: 9999px; background: #0b1f3a; color: #ffffff; font-size: 14px; line-height: 22px; font-weight: 600; text-decoration: none; white-space: nowrap">
+<span>Report a Found Child</span>
+<svg class="qa-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+</a>
+</article>
+</div>
+</div>
+</section>
+<section id="how" dir="ltr" aria-labelledby="hw-title-en" style="position: relative; overflow: hidden; background: #0b1f3a; color: #ffffff">
+<img src="/design/4e9a5f8f942b5f90df6354f8fb97ab1d.jpg" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% center">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 31, 58, 0.92) 0%, rgba(11, 31, 58, 0.82) 40%, rgba(11, 31, 58, 0.9) 100%)"></div>
+<div style="position: relative; padding: 64px 20px; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h2 id="hw-title-en" style="margin: 0; font-size: 30px; line-height: 44px; font-weight: 700; color: #ffffff">How Athar Works</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.8; color: rgba(255, 255, 255, 0.84)">An organized journey from registering a report to reunion, where we stay with you step by step to bring hope back to every family.</p>
+</div>
+<ol class="hwm-list" [attr.data-step]="v().hwmStep" aria-label="Steps" style="list-style: none; margin: 0; padding: 0">
+<li class="hwm-step">
+<span class="hwm-dot" aria-hidden="true"></span>
+<h3 style="margin: 0; display: flex; align-items: baseline; gap: 10px; font-size: 20px; line-height: 32px; font-weight: 600; color: #ffffff"><span style="font-size: 15px; font-weight: 600; color: #d4a359; font-variant-numeric: tabular-nums">01</span><span>Register the Report</span></h3>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.75; color: rgba(255, 255, 255, 0.86)">Enter the details of the missing or found child, and add the available information and photos accurately.</p>
+</li>
+<li class="hwm-step">
+<span class="hwm-dot" aria-hidden="true"></span>
+<h3 style="margin: 0; display: flex; align-items: baseline; gap: 10px; font-size: 20px; line-height: 32px; font-weight: 600; color: #ffffff"><span style="font-size: 15px; font-weight: 600; color: #d4a359; font-variant-numeric: tabular-nums">02</span><span>Smart Matching</span></h3>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.75; color: rgba(255, 255, 255, 0.86)">The smart system instantly compares the report’s details and photo with all registered reports to identify any possible similar cases.</p>
+</li>
+<li class="hwm-step">
+<span class="hwm-dot" aria-hidden="true"></span>
+<h3 style="margin: 0; display: flex; align-items: baseline; gap: 10px; font-size: 20px; line-height: 32px; font-weight: 600; color: #ffffff"><span style="font-size: 15px; font-weight: 600; color: #d4a359; font-variant-numeric: tabular-nums">03</span><span>Match Verification</span></h3>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.75; color: rgba(255, 255, 255, 0.86)">The competent authorities and partners carefully review every possible match to confirm identity before any action is taken.</p>
+</li>
+<li class="hwm-step">
+<span class="hwm-dot" aria-hidden="true"></span>
+<h3 style="margin: 0; display: flex; align-items: baseline; gap: 10px; font-size: 20px; line-height: 32px; font-weight: 600; color: #ffffff"><span style="font-size: 15px; font-weight: 600; color: #d4a359; font-variant-numeric: tabular-nums">04</span><span>Report Tracking</span></h3>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.75; color: rgba(255, 255, 255, 0.86)">Follow your report’s status and review stages on the “My Reports” page until it is closed.</p>
+</li>
+</ol>
+</div>
+</section>
+<section class="lr-sec" id="missing" dir="ltr" [attr.data-filter]="v().repFilter" aria-labelledby="lr-title-en" style="padding: 56px 16px">
+<div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 id="lr-title-en" style="margin: 0; font-size: 28px; line-height: 40px; font-weight: 700; color: #0b1f3a">Latest Reports</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.7; color: #6b7280">Every piece of information could bring a child one step closer to their family.</p>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 24px"><div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">
+<div role="group" aria-label="Filter reports" style="display: flex; gap: 4px; padding: 4px; border-radius: 9999px; background: #ffffff; border: 1px solid #e6e1d8; align-self: stretch">
+<button type="button" class="lr-tab" [attr.aria-pressed]="v().fIsAll" (click)="v().fAll($event)" [attr.style]="'flex: 1 1 0; min-height: 38px; padding: 0 10px; border: none; border-radius: 9999px; background: ' + (v().tabBg1) + '; color: ' + (v().tabFg1) + '; font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 600; cursor: pointer; white-space: nowrap'">All</button><button type="button" class="lr-tab" [attr.aria-pressed]="v().fIsSearch" (click)="v().fSearch($event)" [attr.style]="'flex: 1 1 0; min-height: 38px; padding: 0 10px; border: none; border-radius: 9999px; background: ' + (v().tabBg2) + '; color: ' + (v().tabFg2) + '; font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 600; cursor: pointer; white-space: nowrap'">Searching</button><button type="button" class="lr-tab" [attr.aria-pressed]="v().fIsFound" (click)="v().fFound($event)" [attr.style]="'flex: 1 1 0; min-height: 38px; padding: 0 10px; border: none; border-radius: 9999px; background: ' + (v().tabBg3) + '; color: ' + (v().tabFg3) + '; font-family: inherit; font-size: 14px; line-height: 20px; font-weight: 600; cursor: pointer; white-space: nowrap'">Found</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+@for (r of v().repEn; track $index) {
+@if (r.linked) {
+<a class="lr-card" [attr.data-k]="r.k" [attr.href]="r.href || '/missing'" style="box-sizing: border-box; display: flex; align-items: stretch; min-height: 132px; background: #ffffff; border: 1px solid #e6e1d8; border-radius: 18px; overflow: hidden; color: inherit; text-decoration: none">
+<div style="flex-shrink: 0; width: 104px; background: #e4ebf4"><img [attr.src]="r.photo" [attr.alt]="r.alt" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%"></div>
+<div style="flex: 1 1 auto; min-width: 0; padding: 12px 14px; display: flex; flex-direction: column; justify-content: center; gap: 2px">
+<h3 style="margin: 0; font-size: 17px; line-height: 28px; font-weight: 700; color: #0b1f3a">{{ r.name }}</h3>
+<p style="margin: 0; font-size: 14px; line-height: 22px; color: #4b5563">{{ r.meta }}</p>
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; color: #6b7280"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>{{ r.time }}</span>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px">
+<span class="lr-badge" [attr.data-status]="r.status" style="padding: 2px 10px; border-radius: 9999px; font-size: 12px; line-height: 20px; font-weight: 600">{{ r.badge }}</span>
+<span class="lr-more" style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; font-weight: 600; color: #0b2d5b">View Details<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+</div>
+</div>
+</a>
+}
+@if (r.closed) {
+<div class="lr-card lr-closed" [attr.data-k]="r.k" style="box-sizing: border-box; display: flex; align-items: stretch; min-height: 132px; background: #ffffff; border: 1px solid #e6e1d8; border-radius: 18px; overflow: hidden; color: inherit; text-decoration: none">
+<div style="flex-shrink: 0; width: 104px; background: #e4ebf4"><img [attr.src]="r.photo" [attr.alt]="r.alt" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%"></div>
+<div style="flex: 1 1 auto; min-width: 0; padding: 12px 14px; display: flex; flex-direction: column; justify-content: center; gap: 2px">
+<h3 style="margin: 0; font-size: 17px; line-height: 28px; font-weight: 700; color: #0b1f3a">{{ r.name }}</h3>
+<p style="margin: 0; font-size: 14px; line-height: 22px; color: #4b5563">{{ r.meta }}</p>
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; color: #6b7280"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>{{ r.time }}</span>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px">
+<span class="lr-badge" [attr.data-status]="r.status" style="padding: 2px 10px; border-radius: 9999px; font-size: 12px; line-height: 20px; font-weight: 600">{{ r.badge }}</span>
+</div>
+</div>
+</div>
+}
+}
+</div>
+</div>
+<a class="lr-allbtn" href="/missing" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border: 1.5px solid #0b1f3a; border-radius: 9999px; background: transparent; color: #0b1f3a; font-size: 15px; line-height: 22px; font-weight: 600; text-decoration: none; white-space: nowrap; align-self: stretch"><span>View All Reports</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+<div class="lr-map" style="position: relative; flex: 1 1 auto; box-sizing: border-box; border-radius: 22px; background: radial-gradient(ellipse 80% 70% at 50% 40%, #13305a 0%, #0b1f3a 70%); color: #ffffff; padding: 20px 16px 18px; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+<h3 style="margin: 0; font-size: 15px; line-height: 24px; font-weight: 600; color: rgba(255, 255, 255, 0.9)">Report Locations by Governorate</h3>
+<div style="display: flex; align-items: center; gap: 14px; font-size: 13px; line-height: 20px; color: rgba(255, 255, 255, 0.72)">
+<span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 9999px; background: #d4a359"></span>Searching</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 9999px; background: #9fb6d3"></span>Found</span>
+</div>
+</div>
+<div style="flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 0">
+<svg viewBox="-26 -26 499 446" role="img" aria-label="Map of Egypt showing the governorates of the latest reports" style="display: block; width: 100%; height: auto; max-height: 380px; direction: ltr">
+<path d="M20.9 398.0 L20.9 98.0 L12.2 70.0 L19.1 38.0 L26.1 14.0 L66.1 16.0 L97.4 22.8 L125.3 36.0 L156.6 42.8 L179.2 38.0 L191.4 30.0 L198.4 24.8 L208.8 19.2 L222.7 17.2 L236.6 15.2 L257.5 17.2 L274.9 26.8 L288.8 34.8 L309.7 33.2 L330.6 29.2 L341.7 25.2 L353.2 54.0 L365.4 98.0 L359.1 116.0 L351.5 150.0 L342.8 168.0 L330.6 160.0 L318.4 144.0 L302.8 120.0 L290.6 96.0 L284.3 79.2 L276.7 94.0 L285.4 114.0 L294.1 134.0 L309.7 160.0 L327.1 190.0 L334.1 210.0 L344.5 234.0 L358.4 262.0 L368.9 282.0 L381.1 306.0 L386.3 322.0 L389.8 342.0 L396.7 358.0 L414.1 376.0 L435.0 398.0 Z" fill="rgba(255,255,255,0.045)" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" stroke-linejoin="round"></path>
+<path d="M245.3 396.0 L264.5 382.0 L285.4 362.0 L294.1 336.0 L288.8 340.0 L271.4 360.0 L254.0 376.0 Z" fill="rgba(159,182,211,0.22)"></path>
+<path d="M243.6 398.0 L254.0 374.0 L285.4 346.0 L295.8 314.0 L294.1 278.0 L285.4 250.0 L288.8 232.0 L271.4 222.0 L254.0 216.0 L236.6 190.8 L224.5 170.0 L221.0 154.0 L227.9 130.0 L233.2 115.2 L236.6 94.0 L237.7 76.0 L235.9 70.0" fill="none" stroke="rgba(159,182,211,0.45)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M235.9 70.0 L226.2 56.0 L215.8 38.0 L208.8 21.2" fill="none" stroke="rgba(159,182,211,0.45)" stroke-width="1.2" stroke-linecap="round"></path>
+<path d="M235.9 70.0 L240.1 54.0 L247.1 38.0 L257.5 18.8" fill="none" stroke="rgba(159,182,211,0.45)" stroke-width="1.2" stroke-linecap="round"></path>
+<text x="111.4" y="-8.0" text-anchor="middle" font-size="10" fill="#ffffff" fill-opacity="0.32">Mediterranean Sea</text>
+<text x="389.8" y="214.0" text-anchor="middle" font-size="10" fill="#ffffff" fill-opacity="0.32" transform="rotate(62 389.8 214.0)">Red Sea</text>
+<g class="lr-pin" data-status="search"><circle cx="235.9" cy="190.8" r="3.2" fill="#d4a359" fill-opacity="0.75"></circle></g>
+<g class="lr-pin" data-status="search"><circle cx="221.0" cy="154.0" r="3.2" fill="#d4a359" fill-opacity="0.75"></circle></g>
+<g class="lr-pin" data-status="found"><circle cx="254.0" cy="215.6" r="3.2" fill="#9fb6d3" fill-opacity="0.75"></circle></g>
+<g class="lr-pin" data-status="search"><circle cx="247.1" cy="54.8" r="3.2" fill="#d4a359" fill-opacity="0.75"></circle></g>
+<g class="lr-pin" data-status="search"><circle cx="295.8" cy="314.4" r="3.2" fill="#d4a359" fill-opacity="0.75"></circle></g>
+<g class="lr-pin" data-status="found"><circle cx="211.2" cy="36.8" r="3.2" fill="#9fb6d3" fill-opacity="0.75"></circle></g>
+<g class="lr-pin" data-status="search"><circle cx="289.5" cy="231.6" r="3.2" fill="#d4a359" fill-opacity="0.75"></circle></g>
+<g class="lr-pin" data-status="search"><circle cx="224.1" cy="105.6" r="3.2" fill="#d4a359" fill-opacity="0.75"></circle></g>
+<g class="lr-pin" data-status="found"><circle cx="273.9" cy="54.0" r="3.2" fill="#9fb6d3" fill-opacity="0.75"></circle></g>
+<g class="lr-pin" data-status="search"><circle cx="327.5" cy="187.6" r="3.2" fill="#d4a359" fill-opacity="0.75"></circle></g>
+<g class="lr-pin" data-k="1" data-status="search"><circle class="lr-pulse" cx="229.7" cy="46.4" r="6" fill="none" stroke="#d4a359" stroke-width="1.5"></circle><circle class="lr-halo" cx="229.7" cy="46.4" r="13" fill="#d4a359" fill-opacity="0.22" stroke="#d4a359" stroke-opacity="0.6" stroke-width="1"></circle><circle cx="229.7" cy="46.4" r="5.5" fill="#d4a359" stroke="#0b1f3a" stroke-width="2"></circle><text class="lr-lab" x="217.7" y="50.4" text-anchor="end" font-size="11" font-weight="500" fill="#ffffff">Gharbia</text></g>
+<g class="lr-pin" data-k="2" data-status="search"><circle class="lr-halo" cx="238.0" cy="76.0" r="13" fill="#d4a359" fill-opacity="0.22" stroke="#d4a359" stroke-opacity="0.6" stroke-width="1"></circle><circle cx="238.0" cy="76.0" r="5.5" fill="#d4a359" stroke="#0b1f3a" stroke-width="2"></circle><text class="lr-lab" x="250.0" y="88.0" text-anchor="start" font-size="11" font-weight="500" fill="#ffffff">Cairo</text></g>
+<g class="lr-pin" data-k="3" data-status="search"><circle class="lr-halo" cx="242.9" cy="36.4" r="13" fill="#d4a359" fill-opacity="0.22" stroke="#d4a359" stroke-opacity="0.6" stroke-width="1"></circle><circle cx="242.9" cy="36.4" r="5.5" fill="#d4a359" stroke="#0b1f3a" stroke-width="2"></circle><text class="lr-lab" x="254.9" y="30.4" text-anchor="start" font-size="11" font-weight="500" fill="#ffffff">Dakahlia</text></g>
+<g class="lr-pin" data-k="4" data-status="found"><circle class="lr-halo" cx="192.1" cy="30.0" r="13" fill="#9fb6d3" fill-opacity="0.22" stroke="#9fb6d3" stroke-opacity="0.6" stroke-width="1"></circle><circle cx="192.1" cy="30.0" r="5.5" fill="#9fb6d3" stroke="#0b1f3a" stroke-width="2"></circle><text class="lr-lab" x="180.1" y="22.0" text-anchor="end" font-size="11" font-weight="500" fill="#ffffff">Alexandria</text></g>
+</svg>
+</div>
+<p style="margin: 0; font-size: 12px; line-height: 18px; color: rgba(255, 255, 255, 0.55)">Locations are approximate, shown at governorate level only</p>
+</div></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 0; text-align: center">
+<p style="margin: 0; display: inline-flex; align-items: flex-start; gap: 8px; max-width: 760px; font-size: 14px; line-height: 22px; color: #4b5563; text-align: start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a6531" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"></path><path d="M9 12l2 2 4-4"></path></svg><span>We never show precise identifying details to the public, such as distinguishing marks or clothing, and reports of found children are never shown publicly.</span></p>
+<p style="margin: 0; font-size: 13px; line-height: 20px; color: #6b7280">The data and cases shown in this section are sample data for demonstration and testing purposes only.</p>
+</div>
+</div>
+</section>
+
+
+
+
+
+
+
+
+
+<section class="cta-sec" dir="ltr" aria-labelledby="cta-title-en" style="position: relative; overflow: hidden; background: #f8f4ec; border-top: 1px solid rgba(11, 31, 58, 0.08); padding: 72px 20px 80px">
+<img src="/design/2a65fe5bafd47b5b0628f4ba0d6b3ff2.png" alt="" aria-hidden="true" style="position: absolute; inset-inline-end: -150px; top: -90px; width: 380px; height: 380px; opacity: 0.06; pointer-events: none; user-select: none">
+<div style="position: relative; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
+<div style="flex: 0 1 auto; min-width: 0; max-width: 576px; display: flex; flex-direction: column; gap: 18px; text-align: start">
+<h2 id="cta-title-en" style="margin: 0; max-width: 320px; font-size: 32px; line-height: 1.3; font-weight: 500; color: #0b1f3a; text-wrap: balance">Through Our Shared Effort, Families Are Made Whole</h2>
+<p style="margin: 0; max-width: none; font-size: 15px; line-height: 1.85; color: #5b6472; text-wrap: pretty">Whether you are looking for a missing child or have found a lost child, your contribution can make the difference.</p>
+</div>
+<div style="display: flex; gap: 12px; flex-shrink: 0; flex-direction: column; align-items: stretch">
+<a class="cta-btn cta-primary" href="/report" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 26px; border-radius: 9999px; font-size: 14px; line-height: 22px; font-weight: 600; text-decoration: none; white-space: nowrap; background: #d4a359; color: #0b1f3a; border: 1px solid #d4a359"><span>Report a Missing Child</span><svg class="cta-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+<a class="cta-btn cta-secondary" href="/report" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 26px; border-radius: 9999px; font-size: 14px; line-height: 22px; font-weight: 600; text-decoration: none; white-space: nowrap; background: transparent; color: #0b1f3a; border: 1px solid rgba(11, 31, 58, 0.35)"><span>I Found a Child</span><svg class="cta-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</div>
+</div>
+</section>
+}
+
+
+
+</div>

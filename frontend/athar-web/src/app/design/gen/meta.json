@@ -1,0 +1,233 @@
+{
+ "About": {
+  "name": "About",
+  "header": {
+   "component": "SiteHeader",
+   "props": {
+    "active": "about",
+    "overlay": true
+   }
+  },
+  "mobile": "MobileAbout"
+ },
+ "ChildDetail": {
+  "name": "ChildDetail",
+  "header": {
+   "component": "SiteHeader",
+   "props": {
+    "active": "missing"
+   }
+  },
+  "mobile": "MobileChildDetail"
+ },
+ "Contact": {
+  "name": "Contact",
+  "header": {
+   "component": "SiteHeader",
+   "props": {
+    "active": "contact"
+   }
+  },
+  "mobile": "MobileContact"
+ },
+ "HowItWorks": {
+  "name": "HowItWorks",
+  "header": {
+   "component": "SiteHeader",
+   "props": {
+    "active": "how"
+   }
+  },
+  "mobile": "MobileHowItWorks"
+ },
+ "Main": {
+  "name": "Main",
+  "header": {
+   "component": "SiteHeader",
+   "props": {
+    "active": "home",
+    "overlay": true,
+    "lang": {
+     "$bind": "lang"
+    },
+    "onLang": {
+     "$bind": "setLang"
+    }
+   }
+  },
+  "mobile": "Mobile"
+ },
+ "MissingList": {
+  "name": "MissingList",
+  "header": {
+   "component": "SiteHeader",
+   "props": {
+    "active": "missing"
+   }
+  },
+  "mobile": "MobileMissingList"
+ },
+ "Mobile": {
+  "name": "Mobile",
+  "header": {
+   "component": "MobileHeader",
+   "props": {
+    "active": "home",
+    "overlay": true,
+    "lang": {
+     "$bind": "lang"
+    },
+    "onLang": {
+     "$bind": "setLang"
+    }
+   }
+  }
+ },
+ "MobileAbout": {
+  "name": "MobileAbout",
+  "header": {
+   "component": "MobileHeader",
+   "props": {
+    "active": "about",
+    "overlay": true
+   }
+  }
+ },
+ "MobileChildDetail": {
+  "name": "MobileChildDetail",
+  "header": {
+   "component": "MobileHeader",
+   "props": {}
+  }
+ },
+ "MobileContact": {
+  "name": "MobileContact",
+  "header": {
+   "component": "MobileHeader",
+   "props": {
+    "active": "contact"
+   }
+  }
+ },
+ "MobileFooter": {
+  "name": "MobileFooter"
+ },
+ "MobileHeader": {
+  "name": "MobileHeader"
+ },
+ "MobileHowItWorks": {
+  "name": "MobileHowItWorks",
+  "header": {
+   "component": "MobileHeader",
+   "props": {
+    "active": "how"
+   }
+  }
+ },
+ "MobileMissingList": {
+  "name": "MobileMissingList",
+  "header": {
+   "component": "MobileHeader",
+   "props": {
+    "active": "missing"
+   }
+  }
+ },
+ "MobileMyReports": {
+  "name": "MobileMyReports",
+  "header": {
+   "component": "MobileHeader",
+   "props": {
+    "signedIn": true
+   }
+  }
+ },
+ "MobilePrivacy": {
+  "name": "MobilePrivacy",
+  "header": {
+   "component": "MobileHeader",
+   "props": {}
+  }
+ },
+ "MobileReport": {
+  "name": "MobileReport",
+  "header": {
+   "component": "MobileHeader",
+   "props": {
+    "signedIn": true
+   }
+  }
+ },
+ "MobileSignIn": {
+  "name": "MobileSignIn",
+  "header": {
+   "component": "MobileHeader",
+   "props": {}
+  }
+ },
+ "MobileTerms": {
+  "name": "MobileTerms",
+  "header": {
+   "component": "MobileHeader",
+   "props": {}
+  }
+ },
+ "MyReports": {
+  "name": "MyReports",
+  "header": {
+   "component": "SiteHeader",
+   "props": {
+    "active": "none",
+    "signedIn": true
+   }
+  },
+  "mobile": "MobileMyReports"
+ },
+ "Privacy": {
+  "name": "Privacy",
+  "header": {
+   "component": "SiteHeader",
+   "props": {
+    "active": "none"
+   }
+  },
+  "mobile": "MobilePrivacy"
+ },
+ "Report": {
+  "name": "Report",
+  "header": {
+   "component": "SiteHeader",
+   "props": {
+    "active": "report",
+    "signedIn": true
+   }
+  },
+  "mobile": "MobileReport"
+ },
+ "SignIn": {
+  "name": "SignIn",
+  "header": {
+   "component": "SiteHeader",
+   "props": {
+    "active": "none"
+   }
+  },
+  "mobile": "MobileSignIn"
+ },
+ "SiteFooter": {
+  "name": "SiteFooter"
+ },
+ "SiteHeader": {
+  "name": "SiteHeader"
+ },
+ "Terms": {
+  "name": "Terms",
+  "header": {
+   "component": "SiteHeader",
+   "props": {
+    "active": "none"
+   }
+  },
+  "mobile": "MobileTerms"
+ }
+}
