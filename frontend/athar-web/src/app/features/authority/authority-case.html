@@ -136,7 +136,7 @@
                 @for (lead of leads(); track lead.id) {
                   <div class="at-lead" [class.at-lead--handled]="lead.isHandled">
                     <div class="at-spread" style="gap: var(--space-3)">
-                      <strong>{{ lead.name }}</strong>
+                      <strong>{{ lead.name || 'بدون اسم' }}</strong>
                       <span class="at-badge" [class]="'at-badge ' + (lead.isHandled ? 'at-badge--closed' : 'at-badge--review')">
                         {{ lead.isHandled ? 'تم التواصل' : 'جديدة' }}
                       </span>

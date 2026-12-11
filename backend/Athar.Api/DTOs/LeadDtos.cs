@@ -5,9 +5,12 @@ namespace Athar.Api.DTOs;
 /// <summary>What the public lead form sends. No photo, no address, nothing a stranger should not hand over.</summary>
 public class CreateLeadRequest
 {
-    [Required(ErrorMessage = "اكتب اسمك.")]
-    [StringLength(120, MinimumLength = 2, ErrorMessage = "اكتب اسمك بالكامل.")]
-    public string Name { get; set; } = string.Empty;
+    /// <summary>
+    /// Optional. Someone who leaves it blank still gets their lead read; the authority sees it
+    /// without a name instead of under a label the sender never chose.
+    /// </summary>
+    [StringLength(120, ErrorMessage = "الاسم لازم يكون أقل من 120 حرف.")]
+    public string? Name { get; set; }
 
     [Required(ErrorMessage = "اكتب رقم الموبايل.")]
     [Phone(ErrorMessage = "رقم الموبايل غير صحيح.")]

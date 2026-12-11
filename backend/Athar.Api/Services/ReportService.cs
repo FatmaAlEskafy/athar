@@ -832,7 +832,7 @@ public class ReportService : IReportService
         var lead = new ReportLead
         {
             ReportId = report.Id,
-            Name = request.Name.Trim(),
+            Name = (request.Name ?? string.Empty).Trim(),
             Phone = request.Phone.Trim(),
             Note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim()
         };

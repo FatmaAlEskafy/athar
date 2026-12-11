@@ -71,7 +71,7 @@
 <p style="margin: 0; max-width: 420px; font-size: 16px; line-height: 28px; color: #4b5563">أرسل أي معلومة تعتقد أنها قد تساعد في العثور على الطفل. سيتم مراجعتها والتحقق منها من خلال الجهة المختصة.</p>
 </div>
 <form novalidate aria-labelledby="cd-form-h" style="box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; padding: 28px; background: #ffffff; border: 1px solid #e6e9ee; border-radius: 16px; box-shadow: 0 1px 2px rgba(11, 31, 58, 0.04), 0 8px 24px rgba(11, 31, 58, 0.05)">
-<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 8px"><label for="lead-name" style="font-size: 14px; line-height: 22px; font-weight: 600; color: #0b1f3a">اسمك <span style="font-weight: 500; color: #6b7280">(اختياري)</span></label><input id="lead-name" class="cd-input" type="text" autocomplete="name" maxlength="120" placeholder="لو كتبت اسمك، تعرف الجهة المختصة مين اللي بعت المعلومة"></div><div style="display: flex; flex-direction: column; gap: 8px">
 <label for="msg" style="font-size: 14px; line-height: 22px; font-weight: 600; color: #0b1f3a">المعلومة <span aria-hidden="true" style="color: #b42318">*</span></label>
 <textarea id="msg" class="cd-input" rows="6" placeholder="اكتب أي تفاصيل تعتقد أنها قد تساعد..." aria-required="true" [attr.aria-invalid]="v().msgInvalid" aria-describedby="msg-err"></textarea>
 <span class="cd-error" id="msg-err" aria-live="polite"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 3px"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg><span>{{ v().msgErr }}</span></span>
