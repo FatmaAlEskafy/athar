@@ -27,7 +27,9 @@ return null;
 };
 this._howMeasure = () => {
 const vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
-const pin = !!vh && vh <= 1800 && (window.innerWidth || 0) > 760;
+// The section used to pin itself and grow to 340vh while scrolling, which pushed the text
+// over the photo on smaller screens. It keeps one height now and only the highlight moves.
+const pin = false;
 if (pin !== !!(this.state && this.state.howPin)) this.setState({ howPin: pin });
 return vh;
 };
@@ -43,7 +45,7 @@ return null;
 };
 this._howMeasure = () => {
 const vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
-const pin = !!vh && vh <= 1800 && (window.innerWidth || 0) > 760;
+const pin = false;
 if (pin !== !!(this.state && this.state.howPin)) this.setState({ howPin: pin });
 return vh;
 };
@@ -59,7 +61,7 @@ return null;
 };
 this._howMeasure = () => {
 const vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
-const pin = !!vh && vh <= 1800 && (window.innerWidth || 0) > 760;
+const pin = false;
 if (pin !== !!(this.state && this.state.howPin)) this.setState({ howPin: pin });
 return vh;
 };
@@ -75,7 +77,7 @@ return null;
 };
 this._howMeasure = () => {
 const vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
-const pin = !!vh && vh <= 1800 && (window.innerWidth || 0) > 760;
+const pin = false;
 if (pin !== !!(this.state && this.state.howPin)) this.setState({ howPin: pin });
 return vh;
 };
@@ -91,7 +93,7 @@ return null;
 };
 this._howMeasure = () => {
 const vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
-const pin = !!vh && vh <= 1800 && (window.innerWidth || 0) > 760;
+const pin = false;
 if (pin !== !!(this.state && this.state.howPin)) this.setState({ howPin: pin });
 return vh;
 };
@@ -107,7 +109,7 @@ return null;
 };
 this._howMeasure = () => {
 const vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
-const pin = !!vh && vh <= 1800 && (window.innerWidth || 0) > 760;
+const pin = false;
 if (pin !== !!(this.state && this.state.howPin)) this.setState({ howPin: pin });
 return vh;
 };
@@ -123,7 +125,7 @@ return null;
 };
 this._howMeasure = () => {
 const vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
-const pin = !!vh && vh <= 1800 && (window.innerWidth || 0) > 760;
+const pin = false;
 if (pin !== !!(this.state && this.state.howPin)) this.setState({ howPin: pin });
 return vh;
 };
@@ -139,7 +141,7 @@ return null;
 };
 this._howMeasure = () => {
 const vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
-const pin = !!vh && vh <= 1800 && (window.innerWidth || 0) > 760;
+const pin = false;
 if (pin !== !!(this.state && this.state.howPin)) this.setState({ howPin: pin });
 return vh;
 };
@@ -155,7 +157,7 @@ return null;
 };
 this._howMeasure = () => {
 const vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
-const pin = !!vh && vh <= 1800 && (window.innerWidth || 0) > 760;
+const pin = false;
 if (pin !== !!(this.state && this.state.howPin)) this.setState({ howPin: pin });
 return vh;
 };

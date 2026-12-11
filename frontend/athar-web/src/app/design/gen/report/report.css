@@ -1,4 +1,4 @@
-/*scope-start*/@media (min-width:601px){
+/*scope-start*/@media (min-width:901px){
 body{margin:0}
 a{color:inherit}a:hover{opacity:.85}
 /*ath-btn-start*/
@@ -38,7 +38,7 @@ textarea.rp-input{min-height:132px;resize:vertical;line-height:28px}
 .rp-cancel:hover{color:#8a6531 !important;border-color:#8a6531 !important}
 .rp-submit:focus-visible,.rp-cancel:focus-visible{outline:2px solid #0b1f3a;outline-offset:3px}
 .rp-check{width:20px;height:20px;margin:3px 0 0;accent-color:#0b1f3a;flex:none}
-@media (max-width:860px) and (max-width:600px){.rp-row{grid-template-columns:minmax(0,1fr) !important;gap:18px !important}.rp-grid{grid-template-columns:minmax(0,1fr) !important}}
+@media (max-width:860px) and (max-width:900px){.rp-row{grid-template-columns:minmax(0,1fr) !important;gap:18px !important}.rp-grid{grid-template-columns:minmax(0,1fr) !important}}
 @media (prefers-reduced-motion: reduce){.rp-input,.rp-type,.rp-type .rp-tick,.rp-drop,.rp-submit,.rp-submit .rp-arrow,.rp-cancel{transition:none}}
 /*rp-end*/
 /*rps-start*/

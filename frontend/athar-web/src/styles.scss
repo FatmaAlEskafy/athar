@@ -1580,13 +1580,13 @@ textarea.at-input {
 /* ---------- Design pages: desktop and mobile versions ----------
    Every design page renders its desktop layout in .rsp-desk and its mobile layout in
    .rsp-mob; only one shows, switching at 600px like the design. */
-@media (max-width: 600px) {
+@media (max-width: 900px) {
   .rsp-desk {
     display: none !important;
   }
 }
 
-@media (min-width: 601px) {
+@media (min-width: 901px) {
   .rsp-mob {
     display: none !important;
   }
