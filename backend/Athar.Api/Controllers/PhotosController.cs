@@ -72,14 +72,18 @@ public class PhotosController : ControllerBase
         return PhysicalFile(fullPath, contentType);
     }
 
-    /// <summary>A photo is public only when it belongs to a published missing-child report.</summary>
+    /// <summary>
+    /// A photo is public only while its missing-child report is an open published case. A closed
+    /// case keeps its record but loses its public photo: the child was found, and a link that was
+    /// shared while the case was open would otherwise keep the picture on the open web for good.
+    /// The authority still sees it through the signed link it gets on the case page.
+    /// </summary>
     private Task<bool> IsPublicAsync(string storedPath, CancellationToken ct)
     {
         return _db.Reports.AsNoTracking().AnyAsync(
             r => r.Type == ReportType.Missing
                  && (r.Status == ReportStatus.Approved
-                     || r.Status == ReportStatus.Matched
-                     || r.Status == ReportStatus.Resolved)
+                     || r.Status == ReportStatus.Matched)
                  && (r.PhotoPath == storedPath || (r.PhotoPathsJson != null && r.PhotoPathsJson.Contains(storedPath))),
             ct);
     }
