@@ -45,6 +45,26 @@ public static class SharePreview
 
         var origin = $"{request.Scheme}://{request.Host}";
         var url = $"{origin}/missing/{Uri.EscapeDataString(publicId)}";
+        // A closed case keeps a card, but the card carries no name, no age and no photo: the
+        // child was found, and a preview that keeps naming them would outlive the case.
+        if (report.Status == ReportStatus.Resolved)
+        {
+            var closedTitle = "حالة مغلقة · أثر";
+            var closedNote = "هذه الحالة أُغلقت بعد العثور على الطفل. شكرًا لكل من ساعد.";
+            var closed = new StringBuilder();
+            closed.AppendLine($"<meta property=\"og:type\" content=\"article\" />");
+            closed.AppendLine($"<meta property=\"og:site_name\" content=\"أثر\" />");
+            closed.AppendLine($"<meta property=\"og:locale\" content=\"ar_EG\" />");
+            closed.AppendLine($"<meta property=\"og:url\" content=\"{Escape(url)}\" />");
+            closed.AppendLine($"<meta property=\"og:title\" content=\"{Escape(closedTitle)}\" />");
+            closed.AppendLine($"<meta property=\"og:description\" content=\"{Escape(closedNote)}\" />");
+            closed.AppendLine($"<meta name=\"twitter:card\" content=\"summary\" />");
+            closed.AppendLine($"<meta name=\"twitter:title\" content=\"{Escape(closedTitle)}\" />");
+            closed.AppendLine($"<meta name=\"twitter:description\" content=\"{Escape(closedNote)}\" />");
+
+            return new SharePreviewTags(closedTitle, closed.ToString());
+        }
+
         var title = $"طفل مفقود: {report.ChildName} · أثر";
 
         var age = AgeText(report);
