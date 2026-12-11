@@ -1,4 +1,7 @@
-:host {
-  display: block;
-  min-height: 100vh;
+/* The design's header sits on top of the page and stays at the top while scrolling.
+   Pages with a dark photo hero pull it up underneath (negative top margin in the design). */
+.shell-head {
+  position: sticky;
+  top: 0;
+  z-index: 20;
 }

@@ -1,0 +1,33 @@
+<footer [attr.dir]="v().dir" style="width: 100%; background: #0b1f3a; color: #c5cfda; font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif">
+<div style="max-width: 1200px; margin: 0 auto; padding: 72px 32px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 56px">
+<div class="ft-grid" style="">
+<div class="ft-brand" style="display: flex; flex-direction: column; gap: 14px; min-width: 0">
+<a href="/" style="display: inline-flex; align-items: center; gap: 12px; align-self: flex-start; color: #f8f4ec; text-decoration: none">
+<img src="/design/192d07479c0bf3bcd54e2e84fd89a628.png" [attr.alt]="v().t.logoAlt" style="width: 60px; height: 60px; display: block">
+<span style="font-size: 26px; line-height: 38px; font-weight: 700">{{ v().t.brand }}</span>
+</a>
+<p style="margin: 4px 0 0; font-size: 17px; line-height: 28px; font-weight: 500; color: #f8f4ec">{{ v().t.tagline }}</p>
+<p style="margin: 0; max-width: 380px; font-size: 14px; line-height: 1.8; color: #c5cfda">{{ v().t.desc }}</p>
+<p style="margin: 2px 0 0; font-size: 13px; line-height: 20px; color: #9fb0c3">{{ v().t.notice }} <a class="ft-link" href="tel:122" style="color: #d4a359; font-weight: 700">122</a></p>
+</div>
+<nav aria-labelledby="ft-links-h" style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<h3 id="ft-links-h" style="margin: 0 0 8px; font-size: 16px; line-height: 26px; font-weight: 600; color: #d4a359">{{ v().t.colLinks }}</h3>
+<a href="/" class="ft-link" style="font-size: 15px; line-height: 24px; padding: 6px 0; align-self: flex-start">{{ v().t.home }}</a>
+<a href="/how-we-work" class="ft-link" style="font-size: 15px; line-height: 24px; padding: 6px 0; align-self: flex-start">{{ v().t.how }}</a>
+<a href="/missing" class="ft-link" style="font-size: 15px; line-height: 24px; padding: 6px 0; align-self: flex-start">{{ v().t.latest }}</a>
+<a href="/contact" class="ft-link" style="font-size: 15px; line-height: 24px; padding: 6px 0; align-self: flex-start">{{ v().t.contact }}</a>
+</nav>
+<nav aria-labelledby="ft-help-h" style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<h3 id="ft-help-h" style="margin: 0 0 8px; font-size: 16px; line-height: 26px; font-weight: 600; color: #d4a359">{{ v().t.colHelp }}</h3>
+<a href="/login" class="ft-link" style="font-size: 15px; line-height: 24px; padding: 6px 0; align-self: flex-start">{{ v().t.reportMissing }}</a>
+<a href="/login" class="ft-link" style="font-size: 15px; line-height: 24px; padding: 6px 0; align-self: flex-start">{{ v().t.reportFound }}</a>
+<span style="display: inline-flex; align-items: center; gap: 8px; font-size: 15px; line-height: 24px; padding: 6px 0; color: rgba(197, 207, 218, 0.6)">{{ v().t.faq }}<span style="padding: 1px 8px; border-radius: 9999px; border: 1px solid rgba(197, 207, 218, 0.25); font-size: 11px; line-height: 18px">{{ v().t.soon }}</span></span>
+</nav>
+</div>
+<div style="border-top: 1px solid #1d3354; padding-top: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; font-size: 13px; line-height: 20px; color: #9fb0c3">
+<span>{{ v().t.copyright }}</span>
+<nav [attr.aria-label]="v().t.legal" style="display: flex; align-items: center; gap: 18px"><a class="ft-link" href="/privacy" style="font-size: 13px; line-height: 20px; color: #9fb0c3">{{ v().t.privacy }}</a><a class="ft-link" href="/terms" style="font-size: 13px; line-height: 20px; color: #9fb0c3">{{ v().t.terms }}</a></nav>
+<span dir="ltr" style="font-weight: 600; color: #c5cfda; letter-spacing: 0.02em">{{ v().t.label }}</span>
+</div>
+</div>
+</footer>

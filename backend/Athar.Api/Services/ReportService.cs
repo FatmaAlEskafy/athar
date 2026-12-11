@@ -183,8 +183,7 @@ public class ReportService : IReportService
             .FirstOrDefaultAsync(r => r.Id == id
                                       && r.Type == ReportType.Missing
                                       && (r.Status == ReportStatus.Approved
-                                          || r.Status == ReportStatus.Matched
-                                          || r.Status == ReportStatus.Resolved), ct);
+                                          || r.Status == ReportStatus.Matched), ct);
 
         if (report is null)
         {

@@ -1,0 +1,13 @@
+/*scope-start*/@media (min-width:601px){
+body{margin:0}
+.ah-nav a,.ah-cta,.ah-lang button{transition:color .2s ease,background-color .2s ease,border-color .2s ease}
+.ah-dark .ah-nav a:hover{color:#d9b382 !important;border-bottom-color:#d9b382 !important}
+.ah-light .ah-nav a:hover{color:#8a6531 !important;border-bottom-color:#8a6531 !important}
+.ah-dark .ah-cta:hover{background:rgba(217,179,130,0.28) !important}
+.ah-light .ah-cta:hover{background:#0b2d5b !important;color:#ffffff !important;border-color:#0b2d5b !important}
+.ah-dark .ah-lang button:hover{color:#d9b382 !important}
+.ah-light .ah-lang button:hover{color:#8a6531 !important}
+.ah-search{transition:color .2s ease}
+.ah-dark .ah-search:hover{color:#d9b382 !important}
+.ah-light .ah-search:hover{color:#8a6531 !important}
+}/*scope-end*/
