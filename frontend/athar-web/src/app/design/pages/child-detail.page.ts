@@ -54,7 +54,8 @@ export class ChildDetailPage {
           this.data.set({
             current: toCase(current, 1),
             related,
-            sendLead: (lead: { phone: string; note: string }) => this.sendLead(current.publicId, lead)
+            sendLead: (lead: { name?: string; phone: string; note: string }) =>
+              this.sendLead(current.publicId, lead)
           });
         },
         error: () => this.notFound.set(true)
@@ -64,10 +65,12 @@ export class ChildDetailPage {
 
   /**
    * «لديك معلومة عن هذا البلاغ؟» goes to the authority as a lead; nothing is published.
-   * The design form has no name field, so the signed-in name is used, or a neutral label.
+   * The name is optional: someone who leaves it blank is signed in, or simply left it empty,
+   * and the lead is stored without a name rather than under a made-up label.
    */
-  private sendLead(publicId: string, lead: { phone: string; note: string }): Promise<void> {
-    const name = this.auth.currentUser()?.fullName?.trim() || 'زائر من صفحة البلاغ';
+  private sendLead(publicId: string, lead: { name?: string; phone: string; note: string }): Promise<void> {
+    const typed = (lead.name ?? '').trim();
+    const name = typed || (this.auth.currentUser()?.fullName ?? '').trim();
     return firstValueFrom(this.reports.createLead(publicId, { name, phone: lead.phone, note: lead.note })).then(
       () => undefined,
       (err) => Promise.reject(apiMessage(err))

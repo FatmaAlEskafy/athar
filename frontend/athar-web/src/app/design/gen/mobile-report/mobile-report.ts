@@ -91,8 +91,18 @@ fd.append('Age', rpDigits(this.val(m ? 'm_age' : 'f_age')));
 fd.append('Gender', this.val(m ? 'm_gender' : 'f_gender') === 'female' ? 'Female' : 'Male');
 fd.append('Governorate', this.val(m ? 'm_gov' : 'f_gov'));
 fd.append('Area', place.slice(0, 120));
-if (place.length > 120) fd.append('Description', place);
 fd.append('IncidentDate', this.val(m ? 'm_since' : 'f_date'));
+// The optional fields the design's first pass dropped. Only the visible layout holds a value,
+// because both layouts stay in the DOM and the hidden one is empty.
+const picked = (ids) => { for (const id of ids) { const el = document.getElementById(id); if (el && el.getClientRects().length) return String(el.value || '').trim(); } return ''; };
+const time = picked(['rp-time', 'mrp-time']);
+if (time) fd.append('IncidentTime', time);
+const birth = rpDigits(picked(['rp-birth', 'mrp-birth']));
+if (birth) fd.append('BirthYear', birth);
+const detail = picked(['rp-desc', 'mrp-desc']);
+fd.append('Description', (detail || (place.length > 120 ? place : '')).slice(0, 2000));
+const relation = picked(['rp-rel', 'mrp-rel']);
+if (relation) fd.append('ReporterRelation', relation.slice(0, 60));
 const marks = this.val('marks');
 if (marks) fd.append('Clothing', marks.slice(0, 500));
 fd.append('ReporterName', this.props.reporterName || 'مقدّم البلاغ');

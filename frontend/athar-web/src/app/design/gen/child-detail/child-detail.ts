@@ -33,8 +33,8 @@ return;
 const send = this.props.sendLead;
 if (!send) { this.setState({ ready: true }); return; }
 this.setState({ sending: true });
-send({ phone, note: msg }).then(() => {
-for (const id of ['msg', 'phone']) { const el = document.getElementById(id); if (el) el.value = ''; }
+send({ name: val('lead-name').slice(0, 120), phone, note: msg }).then(() => {
+for (const id of ['msg', 'phone', 'lead-name']) { const el = document.getElementById(id); if (el) el.value = ''; }
 this.setState({ sending: false, sent: true });
 }, (m) => this.setState({ sending: false, serverErr: m || 'تعذّر إرسال المعلومة. حاول مرة أخرى.' }));
 }

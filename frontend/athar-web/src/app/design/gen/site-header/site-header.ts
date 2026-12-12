@@ -13,13 +13,9 @@ import { DcBase } from '../../dc-base';
 })
 export class DcSiteHeader extends DcBase {
 componentDidMount() {
-this._fit = () => {
-const w = window.innerWidth || 1440;
-const z = w > 600 && w < 1280 ? w / 1280 : 1;
-document.querySelectorAll('.rsp-desk').forEach((el) => { el.style.zoom = z === 1 ? '' : String(z); el.style.minWidth = z === 1 ? '' : '1280px'; el.style.setProperty('--rsp-z', String(z)); });
-};
-this._fit();
-window.addEventListener('resize', this._fit);
+// The design was drawn on a 1280px canvas and this used to shrink it with CSS zoom on any
+// window narrower than that, which made every desktop page look tiny on a phone or a tablet.
+// The layout is fluid now, and the phone layout takes over below 900px instead.
 this._onScroll = (e) => {
 const t = e && e.target;
 let y = 0;
@@ -42,7 +38,6 @@ if (stored === 'ar' || stored === 'en') this.setState({ lang: stored });
 this._onScroll();
 }
 componentWillUnmount() {
-window.removeEventListener('resize', this._fit);
 document.removeEventListener('scroll', this._onScroll, true);
 window.removeEventListener('scroll', this._onScroll);
 window.removeEventListener('athar-lang', this._onLang);
