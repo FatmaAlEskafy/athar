@@ -11,7 +11,8 @@ import { GovernorateMap } from './governorate-map';
 @Component({
   selector: 'app-authority-queue',
   imports: [RouterLink, DatePipe, FormsModule, GovernorateMap],
-  templateUrl: './authority-queue.html'
+  templateUrl: './authority-queue.html',
+  styleUrl: './authority-reports.component.scss',
 })
 export class AuthorityQueue implements OnInit {
   private readonly auth = inject(AuthService);
@@ -29,11 +30,13 @@ export class AuthorityQueue implements OnInit {
   // A link from the dashboard names a governorate and means "show me that governorate",
   // so it opens on every status there rather than the default pending-only queue.
   protected readonly status = signal<ReportStatus | ''>(
-    this.route.snapshot.queryParamMap.get('governorate') ? '' : 'Pending'
+    this.route.snapshot.queryParamMap.get('governorate') ? '' : 'Pending',
   );
   protected readonly type = signal<ReportType | ''>('');
   protected readonly search = signal('');
-  protected readonly governorate = signal(this.route.snapshot.queryParamMap.get('governorate') ?? '');
+  protected readonly governorate = signal(
+    this.route.snapshot.queryParamMap.get('governorate') ?? '',
+  );
   protected readonly mapCounts = signal<GovernorateInsight[]>([]);
 
   /** The five busiest governorates, as text next to the map and as another way to filter. */
@@ -41,7 +44,7 @@ export class AuthorityQueue implements OnInit {
     [...this.mapCounts()]
       .filter((row) => row.total > 0)
       .sort((a, b) => b.total - a.total)
-      .slice(0, 5)
+      .slice(0, 5),
   );
   protected readonly page = signal(1);
   protected readonly loading = signal(true);
@@ -60,7 +63,7 @@ export class AuthorityQueue implements OnInit {
   protected loadMap(): void {
     this.reports.getInsights().subscribe({
       next: (value) => this.mapCounts.set(value.governorates),
-      error: () => this.mapCounts.set([])
+      error: () => this.mapCounts.set([]),
     });
   }
 
@@ -84,7 +87,7 @@ export class AuthorityQueue implements OnInit {
   protected loadStats(): void {
     this.reports.getStats().subscribe({
       next: (value) => this.stats.set(value),
-      error: () => this.stats.set(null)
+      error: () => this.stats.set(null),
     });
   }
 
@@ -99,7 +102,7 @@ export class AuthorityQueue implements OnInit {
         type: this.type(),
         governorate: this.governorate() || undefined,
         page: this.page(),
-        pageSize: 10
+        pageSize: 10,
       })
       .subscribe({
         next: (response) => {
@@ -109,7 +112,7 @@ export class AuthorityQueue implements OnInit {
         error: () => {
           this.error.set('تعذر تحميل البلاغات.');
           this.loading.set(false);
-        }
+        },
       });
   }
 

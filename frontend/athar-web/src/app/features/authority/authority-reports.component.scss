@@ -1,0 +1,115 @@
+/* Mobile Responsive */
+@media (max-width: 768px) {
+
+  .at-section {
+    overflow-x: clip;
+  }
+
+  .at-section .at-container {
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* Filters */
+  .at-toolbar {
+    width: 100%;
+    min-width: 0;
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .at-toolbar .at-field {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .at-toolbar .at-input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .at-toolbar>.at-row {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  /* Statistics */
+  .at-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  /* Map */
+  .at-map__split {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  /* Table to Cards */
+  .at-table {
+    display: block;
+    width: 100%;
+    border: 0;
+  }
+
+  .at-table thead {
+    display: none;
+  }
+
+  .at-table tbody {
+    display: grid;
+    gap: 14px;
+  }
+
+  .at-table tbody tr {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+  }
+
+  .at-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 0;
+    text-align: start;
+    border-bottom: 1px solid #f0f0f0;
+    overflow-wrap: anywhere;
+  }
+
+  .at-table tbody td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: #64748b;
+    flex-shrink: 0;
+  }
+
+  .at-table tbody td:last-child {
+    border-bottom: 0;
+  }
+
+  .at-pager {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .at-grid--4 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .at-toolbar .at-row .at-btn {
+    max-width: 100%;
+  }
+}

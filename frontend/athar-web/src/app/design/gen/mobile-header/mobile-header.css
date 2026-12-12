@@ -1,17 +1,82 @@
-/*scope-start*/@media (max-width:900px){
-body{margin:0}
-.ah-cta,.ah-lang{transition:color .2s ease,background-color .2s ease,border-color .2s ease}
-.ah-dark .ah-cta:hover{background:rgba(217,179,130,0.28) !important}
-.ah-light .ah-cta:hover{background:#0b2d5b !important;color:#ffffff !important;border-color:#0b2d5b !important}
-.ah-dark .ah-lang:hover{color:#d9b382 !important}
-.ah-light .ah-lang:hover{color:#8a6531 !important}
-.ah-search{transition:color .2s ease}
-.ah-dark .ah-search:hover{color:#d9b382 !important}
-.ah-light .ah-search:hover{color:#8a6531 !important}
-.ah-mi{transition:background-color .2s ease,color .2s ease}
-.ah-mi:hover{background:#f6f1e7}
-.ah-mi:focus-visible,.ah-mbtn:focus-visible,.ah-menu-btn:focus-visible{outline:2px solid #d4a359;outline-offset:2px}
-.ah-mgold:hover{background:#c49246 !important;border-color:#c49246 !important}
-.ah-mout:hover{border-color:#8a6531 !important;color:#8a6531 !important}
-@media (prefers-reduced-motion: reduce){.ah-mi{transition:none}}
-}/*scope-end*/
+
+.ah-cta,
+.ah-lang,
+.ah-search,
+.ah-mi {
+  transition: color .2s ease, background-color .2s ease, border-color .2s ease;
+}
+
+.ah-dark .ah-cta:hover {
+  background: rgba(217, 179, 130, 0.28) !important;
+}
+
+.ah-light .ah-cta:hover {
+  background: #0b2d5b !important;
+  color: #ffffff !important;
+  border-color: #0b2d5b !important;
+}
+
+.ah-dark .ah-lang:hover,
+.ah-dark .ah-search:hover {
+  color: #d9b382 !important;
+}
+
+.ah-light .ah-lang:hover,
+.ah-light .ah-search:hover {
+  color: #8a6531 !important;
+}
+
+.ah-mi:hover {
+  background: #f6f1e7;
+}
+
+.ah-mi:focus-visible,
+.ah-mbtn:focus-visible,
+.ah-menu-btn:focus-visible {
+  outline: 2px solid #d4a359;
+  outline-offset: 2px;
+}
+
+.ah-mgold:hover {
+  background: #c49246 !important;
+  border-color: #c49246 !important;
+}
+
+.ah-mout:hover {
+  border-color: #8a6531 !important;
+  color: #8a6531 !important;
+}
+
+@media (max-width: 480px) {
+  header {
+    padding-inline: 12px !important;
+    gap: 4px !important;
+  }
+
+  header > a {
+    min-width: 0;
+    gap: 6px !important;
+  }
+
+  header > a img {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  header > a span {
+    font-size: 18px !important;
+  }
+
+  header > div {
+    gap: 0 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ah-cta,
+  .ah-lang,
+  .ah-search,
+  .ah-mi {
+    transition: none;
+  }
+}

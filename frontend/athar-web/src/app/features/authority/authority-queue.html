@@ -13,7 +13,16 @@
 
 <section class="at-section">
   <div class="at-container">
-    <div class="at-row" style="justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-6)">
+    <div
+      class="at-row"
+      style="
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-4);
+        flex-wrap: wrap;
+        margin-bottom: var(--space-6);
+      "
+    >
       <h2 class="at-head" style="font-size: 18px; margin: 0">البلاغات</h2>
       <div class="at-row">
         <a class="at-btn at-btn--outline" routerLink="/authority/insights">لوحة المؤشرات</a>
@@ -45,9 +54,19 @@
     }
 
     <div class="at-card" style="margin-bottom: var(--space-6)">
-      <div class="at-row" style="justify-content: space-between; align-items: baseline; gap: var(--space-4); flex-wrap: wrap">
+      <div
+        class="at-row"
+        style="
+          justify-content: space-between;
+          align-items: baseline;
+          gap: var(--space-4);
+          flex-wrap: wrap;
+        "
+      >
         <h2 class="at-head" style="font-size: 18px; margin: 0">البلاغات على الخريطة</h2>
-        <p class="at-small" style="margin: 0">اضغط على محافظة لتصفية القائمة. الخريطة على مستوى المحافظة فقط.</p>
+        <p class="at-small" style="margin: 0">
+          اضغط على محافظة لتصفية القائمة. الخريطة على مستوى المحافظة فقط.
+        </p>
       </div>
 
       <div class="at-map__split">
@@ -85,7 +104,13 @@
     <form class="at-toolbar" (ngSubmit)="apply()" novalidate>
       <label class="at-field" style="margin-bottom: 0">
         <span class="at-label">بحث</span>
-        <input class="at-input" type="search" [value]="search()" (input)="onSearch($event)" placeholder="اسم الطفل أو رقم البلاغ" />
+        <input
+          class="at-input"
+          type="search"
+          [value]="search()"
+          (input)="onSearch($event)"
+          placeholder="اسم الطفل أو رقم البلاغ"
+        />
       </label>
 
       <label class="at-field" style="margin-bottom: 0">
@@ -121,13 +146,17 @@
       <div class="at-row">
         <button class="at-btn at-btn--navy" type="submit">تطبيق</button>
         @if (governorate()) {
-          <button class="at-btn at-btn--ghost" type="button" (click)="clearGovernorate()">إلغاء تصفية المحافظة</button>
+          <button class="at-btn at-btn--ghost" type="button" (click)="clearGovernorate()">
+            إلغاء تصفية المحافظة
+          </button>
         }
       </div>
     </form>
 
     @if (error()) {
-      <div class="at-notice at-notice--error" role="alert" style="margin-top: var(--space-6)">{{ error() }}</div>
+      <div class="at-notice at-notice--error" role="alert" style="margin-top: var(--space-6)">
+        {{ error() }}
+      </div>
     }
 
     @if (loading()) {
@@ -155,21 +184,47 @@
               <th></th>
             </tr>
           </thead>
+
           <tbody>
             @for (item of data.items; track item.id) {
               <tr>
-                <td dir="ltr" style="font-variant-numeric: tabular-nums">{{ item.reportNumber }}</td>
-                <td>{{ typeLabels[item.type] }}</td>
-                <td>
+                <td data-label="رقم البلاغ" dir="ltr" style="font-variant-numeric: tabular-nums">
+                  {{ item.reportNumber }}
+                </td>
+
+                <td data-label="النوع">
+                  {{ typeLabels[item.type] }}
+                </td>
+
+                <td data-label="اسم الطفل">
                   {{ item.childName }}
                   @if (item.duplicateOfReportId) {
-                    <span class="at-badge at-badge--review" style="margin-inline-start: var(--space-2)">مكرر محتمل</span>
+                    <span
+                      class="at-badge at-badge--review"
+                      style="margin-inline-start: var(--space-2)"
+                    >
+                      مكرر محتمل
+                    </span>
                   }
                 </td>
-                <td>{{ item.governorate }}</td>
-                <td><span class="at-badge" [class]="'at-badge ' + badgeClass(item.status)">{{ statusLabels[item.status] }}</span></td>
-                <td>{{ item.createdAt | date: 'd MMM y' }}</td>
-                <td><a [routerLink]="['/authority', item.id]">مراجعة</a></td>
+
+                <td data-label="المحافظة">
+                  {{ item.governorate }}
+                </td>
+
+                <td data-label="الحالة">
+                  <span class="at-badge" [class]="'at-badge ' + badgeClass(item.status)">
+                    {{ statusLabels[item.status] }}
+                  </span>
+                </td>
+
+                <td data-label="تاريخ التقديم">
+                  {{ item.createdAt | date: 'd MMM y' }}
+                </td>
+
+                <td data-label="الإجراء">
+                  <a [routerLink]="['/authority', item.id]">مراجعة</a>
+                </td>
               </tr>
             }
           </tbody>
@@ -177,9 +232,23 @@
 
         @if (data.totalPages > 1) {
           <div class="at-pager">
-            <button class="at-btn at-btn--outline" type="button" [disabled]="!data.hasPrevious" (click)="go(data.page - 1)">السابق</button>
+            <button
+              class="at-btn at-btn--outline"
+              type="button"
+              [disabled]="!data.hasPrevious"
+              (click)="go(data.page - 1)"
+            >
+              السابق
+            </button>
             <span>صفحة {{ data.page }} من {{ data.totalPages }}</span>
-            <button class="at-btn at-btn--outline" type="button" [disabled]="!data.hasNext" (click)="go(data.page + 1)">التالي</button>
+            <button
+              class="at-btn at-btn--outline"
+              type="button"
+              [disabled]="!data.hasNext"
+              (click)="go(data.page + 1)"
+            >
+              التالي
+            </button>
           </div>
         }
       }
