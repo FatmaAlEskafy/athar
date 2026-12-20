@@ -52,6 +52,9 @@ public class AccountService : IAccountService
 
         var email = request.Email.Trim().ToLowerInvariant();
 
+        // Staff accounts see every report and every reporter's phone, so they need a longer password.
+        PasswordPolicy.Validate(request.Password, email, staff: true);
+
         if (await _db.Users.AnyAsync(u => u.Email == email, ct))
         {
             throw AppException.Conflict("يوجد حساب مسجل بهذا البريد الإلكتروني.");

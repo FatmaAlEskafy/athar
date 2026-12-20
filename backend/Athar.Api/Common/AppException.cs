@@ -18,4 +18,5 @@ public class AppException : Exception
     public static AppException Forbidden(string message) => new(StatusCodes.Status403Forbidden, message);
     public static AppException NotFound(string message) => new(StatusCodes.Status404NotFound, message);
     public static AppException Conflict(string message) => new(StatusCodes.Status409Conflict, message);
+    public static AppException TooManyRequests(string message) => new(StatusCodes.Status429TooManyRequests, message);
 }

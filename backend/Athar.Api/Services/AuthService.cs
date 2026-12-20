@@ -19,17 +19,32 @@ public class AuthService : IAuthService
     private readonly AppDbContext _db;
     private readonly IPasswordHasher<User> _hasher;
     private readonly ITokenService _tokens;
+    private readonly ILoginAttemptTracker _attempts;
+    private readonly ILogger<AuthService> _logger;
 
-    public AuthService(AppDbContext db, IPasswordHasher<User> hasher, ITokenService tokens)
+    // Verified against when the email has no account, so "no such account" costs the same time as
+    // "wrong password" and the response time cannot be used to tell which emails are registered.
+    private static string? _decoyHash;
+
+    public AuthService(
+        AppDbContext db,
+        IPasswordHasher<User> hasher,
+        ITokenService tokens,
+        ILoginAttemptTracker attempts,
+        ILogger<AuthService> logger)
     {
         _db = db;
         _hasher = hasher;
         _tokens = tokens;
+        _attempts = attempts;
+        _logger = logger;
     }
 
     public async Task<AuthResponse> RegisterAsync(RegisterRequest request, CancellationToken ct = default)
     {
         var email = request.Email.Trim().ToLowerInvariant();
+
+        PasswordPolicy.Validate(request.Password, email, staff: false);
 
         if (await _db.Users.AnyAsync(u => u.Email == email, ct))
         {
@@ -58,19 +73,28 @@ public class AuthService : IAuthService
     public async Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken ct = default)
     {
         var email = request.Email.Trim().ToLowerInvariant();
+
+        // A locked account is refused before any password is checked, the right one included.
+        if (_attempts.IsLockedOut(email, out var retryAfter))
+        {
+            var minutes = Math.Max(1, (int)Math.Ceiling(retryAfter.TotalMinutes));
+            throw AppException.TooManyRequests($"المحاولات كترت. جرّب تاني بعد {minutes} دقيقة.");
+        }
+
         var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == email, ct);
 
-        if (user is null)
+        // The hash is always verified, against a decoy when the account does not exist.
+        var storedHash = user?.PasswordHash
+                         ?? (_decoyHash ??= _hasher.HashPassword(new User(), "decoy-password-that-is-never-accepted"));
+        var verification = _hasher.VerifyHashedPassword(user ?? new User(), storedHash, request.Password);
+
+        if (user is null || verification == PasswordVerificationResult.Failed)
         {
+            RecordFailedSignIn(email);
             throw AppException.Unauthorized("البريد الإلكتروني أو كلمة المرور غير صحيحة.");
         }
 
-        var verification = _hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
-
-        if (verification == PasswordVerificationResult.Failed)
-        {
-            throw AppException.Unauthorized("البريد الإلكتروني أو كلمة المرور غير صحيحة.");
-        }
+        _attempts.Reset(email);
 
         if (!user.IsActive)
         {
@@ -94,6 +118,20 @@ public class AuthService : IAuthService
                    ?? throw AppException.NotFound("الحساب غير موجود.");
 
         return ToDto(user);
+    }
+
+    private void RecordFailedSignIn(string email)
+    {
+        var failures = _attempts.RecordFailure(email);
+
+        // One line when the lock closes, so a guessing run shows up in the log. No email, no password.
+        if (failures == LoginAttemptTracker.MaxFailures)
+        {
+            _logger.LogWarning(
+                "An account was locked for {Minutes} minutes after {Failures} failed sign-ins.",
+                LoginAttemptTracker.LockDuration.TotalMinutes,
+                failures);
+        }
     }
 
     private AuthResponse BuildResponse(User user)

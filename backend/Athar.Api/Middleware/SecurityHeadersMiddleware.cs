@@ -39,7 +39,21 @@ public class SecurityHeadersMiddleware
         _contentSecurityPolicy = ContentSecurityPolicyTemplate.Replace("{hashes}", hashes).TrimEnd();
     }
 
-    public async Task InvokeAsync(HttpContext context)
+    public Task InvokeAsync(HttpContext context)
+    {
+        // The headers are written when the response starts, not here. ErrorHandlingMiddleware
+        // clears the response before it writes an error body, which would wipe headers set up
+        // front; set at start time they are on error answers as well.
+        context.Response.OnStarting(() =>
+        {
+            ApplyHeaders(context);
+            return Task.CompletedTask;
+        });
+
+        return _next(context);
+    }
+
+    private void ApplyHeaders(HttpContext context)
     {
         var headers = context.Response.Headers;
 
@@ -48,16 +62,22 @@ public class SecurityHeadersMiddleware
         headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
         headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=(), payment=()";
         headers["Content-Security-Policy"] = _contentSecurityPolicy;
+        headers["X-Permitted-Cross-Domain-Policies"] = "none";
 
         // Swagger UI and the JSON API are not meant to be framed or embedded anywhere either.
         headers["Cross-Origin-Opener-Policy"] = "same-origin";
+
+        // API answers carry tokens, phone numbers and case details. Unless the action chose its own
+        // caching (the photo endpoint does), neither the browser nor a proxy keeps a copy.
+        if (context.Request.Path.StartsWithSegments("/api") && !headers.ContainsKey("Cache-Control"))
+        {
+            headers["Cache-Control"] = "no-store";
+        }
 
         // Only meaningful over HTTPS, and only then should the browser remember it.
         if (context.Request.IsHttps)
         {
             headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
         }
-
-        await _next(context);
     }
 }

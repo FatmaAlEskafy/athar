@@ -1,3 +1,4 @@
+using Athar.Api.Common;
 using Athar.Api.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +9,9 @@ namespace Athar.Api.Data;
 /// Creates the database and loads demo data so the whole flow is clickable straight after
 /// <c>dotnet run</c>: demo accounts, approved missing-child cases, found-child reports and
 /// a couple of pending reports waiting for review.
+/// The demo accounts have passwords that are printed in the README, so they are created only in
+/// Development or when the host sets <c>Seed__DemoData=true</c>. Any other fresh database gets no
+/// demo accounts; the first admin comes from <c>Seed__AdminEmail</c> and <c>Seed__AdminPassword</c>.
 /// </summary>
 public static class DbSeeder
 {
@@ -25,6 +29,25 @@ public static class DbSeeder
         {
             logger.LogInformation("Database already contains data, skipping the demo seed.");
             return;
+        }
+
+        var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+        var environment = scope.ServiceProvider.GetRequiredService<IHostEnvironment>();
+
+        var seedDemoData = environment.IsDevelopment() || configuration.GetValue<bool>("Seed:DemoData");
+
+        if (!seedDemoData)
+        {
+            await SeedFirstAdminAsync(db, hasher, configuration, logger);
+            return;
+        }
+
+        if (!environment.IsDevelopment())
+        {
+            logger.LogWarning(
+                "Seed__DemoData is on in the {Environment} environment: demo accounts with publicly known " +
+                "passwords were just created. Change their passwords or switch the setting off before real use.",
+                environment.EnvironmentName);
         }
 
         var admin = NewUser("مدير المنصة", "admin@athar.local", "Admin@123", UserRole.Admin, "+201000000001", hasher);
@@ -137,6 +160,57 @@ public static class DbSeeder
         await db.SaveChangesAsync();
 
         logger.LogInformation("Seeded {Users} users and {Reports} reports.", 3, reports.Count);
+    }
+
+    /// <summary>
+    /// A fresh database with no demo data: create the first admin from configuration, so there is a
+    /// way to sign in and make the authority accounts without any password living in the source.
+    /// </summary>
+    private static async Task SeedFirstAdminAsync(
+        AppDbContext db,
+        IPasswordHasher<User> hasher,
+        IConfiguration configuration,
+        ILogger logger)
+    {
+        var email = configuration["Seed:AdminEmail"]?.Trim().ToLowerInvariant();
+        var password = configuration["Seed:AdminPassword"];
+
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password))
+        {
+            logger.LogWarning(
+                "The database has no accounts and no demo data was requested, so nobody can sign in as staff. " +
+                "Set Seed__AdminEmail and Seed__AdminPassword to create the first admin, " +
+                "or Seed__DemoData=true for a demo.");
+            return;
+        }
+
+        try
+        {
+            PasswordPolicy.Validate(password, email, staff: true);
+        }
+        catch (AppException exception)
+        {
+            throw new InvalidOperationException(
+                $"Seed__AdminPassword is too weak for an admin account: {exception.Message}");
+        }
+
+        var name = configuration["Seed:AdminName"];
+
+        var admin = new User
+        {
+            FullName = string.IsNullOrWhiteSpace(name) ? "مدير المنصة" : name.Trim(),
+            Email = email,
+            Role = UserRole.Admin,
+            CreatedAt = DateTime.UtcNow,
+            IsActive = true
+        };
+
+        admin.PasswordHash = hasher.HashPassword(admin, password);
+
+        db.Users.Add(admin);
+        await db.SaveChangesAsync();
+
+        logger.LogInformation("Created the first admin account from configuration.");
     }
 
     private static User NewUser(

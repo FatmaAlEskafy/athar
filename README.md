@@ -88,10 +88,15 @@ Framework: .NET 8. Hosting model: in-process IIS. The SDK writes `web.config` du
 | `Storage__UploadsPath` | No | Folder for the photos. Default: `wwwroot/uploads` in the published site. |
 | `ConnectionStrings__DefaultConnection` | No | Default `Data Source=athar.db`, anchored to the data directory. |
 | `Jwt__Issuer` / `Jwt__Audience` / `Jwt__ExpiryMinutes` | No | Already set in `appsettings.json`. |
+| `Seed__AdminEmail` / `Seed__AdminPassword` | **Yes, on a new Production database** | Creates the first admin account when the database has no accounts. The password needs 12+ characters and is checked against a common-password list. Ignored once any account exists. |
+| `Seed__AdminName` | No | Display name of that first admin. |
+| `Seed__DemoData` | No | `true` loads the demo accounts and reports on a new database outside Development (for a demo site only). Default: off. |
 
-On the first start the app applies the EF Core migration, creates the SQLite file and seeds the demo
-accounts and reports. The startup log prints the environment and the resolved database, uploads and web
-root paths, so it is obvious where the data landed.
+On the first start the app applies the EF Core migration and creates the SQLite file. In Development it
+also seeds the demo accounts and reports; anywhere else it seeds them only when `Seed__DemoData=true`,
+and otherwise creates just the admin from `Seed__AdminEmail` / `Seed__AdminPassword`. A database that
+already has accounts is never touched. The startup log prints the environment and the resolved
+database, uploads and web root paths, so it is obvious where the data landed.
 
 **What a first deploy can still trip over**
 
@@ -110,7 +115,8 @@ plain HTTP to the app, which is what IIS in-process hosting expects.
 
 ## Demo accounts
 
-All accounts use the domain `@athar.local`.
+All accounts use the domain `@athar.local`. They exist only in Development, or on a host that sets
+`Seed__DemoData=true`; their passwords are public, so never leave them on a site with real reports.
 
 | Role | Email | Password | What they can do |
 | --- | --- | --- | --- |
@@ -324,3 +330,17 @@ Honest list, so nothing looks finished that is not:
 - Uploads are checked by size, extension and content type, and stored under a generated file name.
 - The JWT signing key is read from configuration only. `appsettings.json` carries no key; a deployed
   site takes `Jwt__Key` from its environment, and the app will not start in Production without it.
+- Password hashing uses 600,000 PBKDF2 rounds. Older hashes are upgraded on the owner's next sign-in.
+- After 5 wrong passwords an account is locked for 15 minutes (counted per email, on top of the
+  per-address login rate limit). A locked account is refused even with the right password, and an email
+  that does not exist is counted too, so the lock does not reveal which emails are registered. The
+  counters live in memory and reset when the app restarts.
+- Passwords are checked against a common-password list and against the owner's email. Authority and
+  admin accounts need 12+ characters; reporters need 8+.
+- Tokens accept only HS256 and must carry an expiry. On every request the role in the token must match
+  the role stored for the account, so a demoted or disabled account stops working at once.
+- Every response carries the security headers, error answers included, and `/api` answers are sent
+  with `Cache-Control: no-store` unless the action chose its own caching (photos do).
+- Request bodies are capped at 1 MB, except the report form (20 MB, photos).
+- Demo accounts are never created on a Production database unless `Seed__DemoData=true` is set.
+- Dependabot (`.github/dependabot.yml`) opens weekly pull requests for NuGet and npm updates.

@@ -67,7 +67,13 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connect
 // ---------------------------------------------------------------------------
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
 
+// 600,000 PBKDF2-HMAC-SHA256 rounds, the current OWASP figure (the library default is 100,000).
+// Existing hashes keep working: AuthService.LoginAsync re-hashes a password at the new cost on the
+// next successful sign-in, because the hasher reports SuccessRehashNeeded for the old ones.
+builder.Services.Configure<PasswordHasherOptions>(options => options.IterationCount = 600_000);
+
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddSingleton<ILoginAttemptTracker, LoginAttemptTracker>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IFileStorageService, FileStorageService>();
@@ -127,7 +133,13 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.Key)),
             ValidateLifetime = true,
-            ClockSkew = TimeSpan.FromSeconds(30)
+            ClockSkew = TimeSpan.FromSeconds(30),
+
+            // Only the algorithm TokenService signs with is accepted, and a token must carry an
+            // expiry, so an unsigned or differently signed token never gets as far as the claims.
+            ValidAlgorithms = new[] { SecurityAlgorithms.HmacSha256 },
+            RequireSignedTokens = true,
+            RequireExpirationTime = true
         };
     });
 
@@ -151,9 +163,16 @@ builder.Services.AddCors(options =>
 // ---------------------------------------------------------------------------
 // Controllers: enums travel as readable strings ("Missing", "Pending").
 // ---------------------------------------------------------------------------
-builder.Services.AddControllers()
+// Every request body is capped at 1 MB unless an action says otherwise. The only action that takes
+// big bodies is the report form (photos), which sets its own 20 MB limit with the RequestSizeLimit
+// attribute; the action-level limit runs after this global one and wins.
+builder.Services.AddControllers(options =>
+        options.Filters.Add(new RequestSizeLimitAttribute(1024 * 1024)))
     .AddJsonOptions(options =>
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+// Do not announce the web server's name and version on every response.
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 // One predictable body for validation failures.
 builder.Services.Configure<ApiBehaviorOptions>(options =>
