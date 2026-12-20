@@ -1,0 +1,15 @@
+# Opens a pull request whenever a NuGet or npm package has a new version, security fixes included.
+# Merge them after the site builds and the main flows still work.
+version: 2
+updates:
+  - package-ecosystem: "nuget"
+    directory: "/backend/Athar.Api"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: "npm"
+    directory: "/frontend/athar-web"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5

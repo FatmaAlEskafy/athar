@@ -28,9 +28,11 @@ public class LoginRequest
 {
     [Required(ErrorMessage = "اكتب البريد الإلكتروني.")]
     [EmailAddress(ErrorMessage = "البريد الإلكتروني غير صحيح.")]
+    [StringLength(200, ErrorMessage = "البريد الإلكتروني طويل أكتر من اللازم.")]
     public string Email { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "اكتب كلمة المرور.")]
+    [StringLength(128, ErrorMessage = "كلمة المرور طويلة أكتر من اللازم.")]
     public string Password { get; set; } = string.Empty;
 }
 
