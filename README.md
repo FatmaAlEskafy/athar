@@ -331,7 +331,7 @@ Honest list, so nothing looks finished that is not:
 - The JWT signing key is read from configuration only. `appsettings.json` carries no key; a deployed
   site takes `Jwt__Key` from its environment, and the app will not start in Production without it.
 - Password hashing uses 600,000 PBKDF2 rounds. Older hashes are upgraded on the owner's next sign-in.
-- After 5 wrong passwords an account is locked for 15 minutes (counted per email, on top of the
+- After 10 wrong passwords an account is locked for 15 minutes (counted per email, on top of the
   per-address login rate limit). A locked account is refused even with the right password, and an email
   that does not exist is counted too, so the lock does not reveal which emails are registered. The
   counters live in memory and reset when the app restarts.
