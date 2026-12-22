@@ -26,7 +26,7 @@ public interface ILoginAttemptTracker
 /// </summary>
 public sealed class LoginAttemptTracker : ILoginAttemptTracker
 {
-    public const int MaxFailures = 5;
+    public const int MaxFailures = 10;
 
     public static readonly TimeSpan LockDuration = TimeSpan.FromMinutes(15);
 
